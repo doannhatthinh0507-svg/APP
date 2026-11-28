@@ -1,107 +1,112 @@
 
 import streamlit as st
+import csv
+import io
 from datetime import date, timedelta
-import calendar
-import html
+from calendar import monthrange
 
-# =========================================================
-# SAVORA 2.2
-# STREAMLIT ONLY - NO PANDAS - NO PLOTLY
-# =========================================================
+# ============================================================
+# SAVORA 4.0 | ỨNG DỤNG QUẢN LÝ TIỀN GỬI TIẾT KIỆM
+# Chỉ sử dụng Streamlit và thư viện có sẵn của Python
+# ============================================================
 
 st.set_page_config(
-    page_title="SAVORA | Digital Savings",
+    page_title="SAVORA | Ngân hàng số",
     page_icon="💎",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-# =========================================================
-# 1. THEME
-# =========================================================
+# ============================================================
+# 1. GIAO DIỆN
+# ============================================================
 
 st.markdown("""
 <style>
-/* Main background */
 .stApp {
-    background: #F4F7FB !important;
+    background: #F3F6FA !important;
     color: #172B4D !important;
 }
 
 [data-testid="stAppViewContainer"] {
-    background: #F4F7FB !important;
+    background: #F3F6FA !important;
 }
 
 .block-container {
-    max-width: 1400px;
-    padding-top: 2rem;
+    max-width: 1450px;
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
 }
 
-/* Text */
-h1, h2, h3, h4, p, label,
-.stMarkdown, .stCaption {
-    color: #172B4D !important;
+/* Tiêu đề */
+h1, h2, h3, h4 {
+    color: #102A43 !important;
+    font-weight: 750 !important;
+}
+
+/* Chữ */
+p, label, li {
+    color: #263B53;
 }
 
 [data-testid="stCaptionContainer"] p {
-    color: #58677C !important;
+    color: #64748B !important;
 }
 
-/* Sidebar */
+/* Thanh bên */
 [data-testid="stSidebar"] {
-    background: #FFFFFF !important;
-    border-right: 1px solid #DFE5ED;
+    background: #102A43 !important;
+    border-right: 1px solid #0B2033;
 }
 
 [data-testid="stSidebar"] * {
-    color: #172B4D !important;
+    color: #FFFFFF !important;
 }
 
-/* Input fields */
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+    color: #CBD8E5 !important;
+}
+
+/* Thẻ số liệu */
+[data-testid="stMetric"] {
+    background: #FFFFFF !important;
+    border: 1px solid #DCE5EE !important;
+    border-radius: 16px !important;
+    padding: 18px !important;
+    box-shadow: 0 3px 12px rgba(16,42,67,0.035);
+}
+
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] p {
+    color: #64748B !important;
+    font-size: 13px !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #102A43 !important;
+    font-weight: 800 !important;
+}
+
+/* Ô nhập liệu */
 .stTextInput input,
 .stNumberInput input,
 .stDateInput input,
 [data-baseweb="select"] > div {
     background: #FFFFFF !important;
     color: #172B4D !important;
-    border: 1px solid #CBD5E1 !important;
-    border-radius: 8px !important;
+    border: 1px solid #C8D5E2 !important;
+    border-radius: 10px !important;
 }
 
-/* Dropdown */
-[data-baseweb="menu"],
-[data-baseweb="popover"] {
-    background: #FFFFFF !important;
-}
-
-[data-baseweb="menu"] * {
-    color: #172B4D !important;
-}
-
-/* Metrics */
-[data-testid="stMetric"] {
-    background: #FFFFFF !important;
-    border: 1px solid #DFE5ED;
-    border-radius: 13px;
-    padding: 18px;
-}
-
-[data-testid="stMetricLabel"],
-[data-testid="stMetricLabel"] p {
-    color: #58677C !important;
-}
-
-[data-testid="stMetricValue"] {
-    color: #142B49 !important;
-}
-
-/* Buttons */
+/* Nút */
 .stButton button,
 .stDownloadButton button {
-    background: #142B49 !important;
+    background: #087F6A !important;
     color: #FFFFFF !important;
-    border: 1px solid #142B49 !important;
-    border-radius: 9px !important;
-    font-weight: 600 !important;
+    border: 1px solid #087F6A !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    min-height: 42px;
 }
 
 .stButton button p,
@@ -110,111 +115,103 @@ h1, h2, h3, h4, p, label,
 }
 
 .stButton button:hover {
-    background: #087F68 !important;
-    border-color: #087F68 !important;
+    background: #066653 !important;
+    border-color: #066653 !important;
 }
 
-/* Radio and checkbox */
-[data-testid="stRadio"] label,
-[data-testid="stCheckbox"] label {
-    color: #172B4D !important;
-}
-
-/* Alerts */
-[data-testid="stAlert"] {
-    border-radius: 10px;
-}
-
-/* Table */
+/* Bảng */
+[data-testid="stDataFrame"],
 [data-testid="stTable"] {
-    background: #FFFFFF;
+    background: #FFFFFF !important;
+    border-radius: 12px;
 }
 
-/* Divider */
+/* Thông báo */
+[data-testid="stAlert"] {
+    border-radius: 12px !important;
+}
+
+/* Đường kẻ */
 hr {
-    border-color: #DFE5ED !important;
+    border-color: #DCE5EE !important;
 }
 
-/* Custom components */
-.savora-brand {
-    font-size: 29px;
-    font-weight: 800;
-    color: #142B49 !important;
-    letter-spacing: 1px;
-}
-
-.savora-sub {
-    font-size: 10px;
-    color: #58677C !important;
-    letter-spacing: 2px;
-}
-
+/* Banner */
 .hero {
-    background: #142B49;
-    padding: 28px;
-    border-radius: 16px;
+    background: linear-gradient(120deg, #102A43 0%, #174D68 100%);
+    padding: 30px;
+    border-radius: 19px;
     margin-bottom: 22px;
+    box-shadow: 0 8px 22px rgba(16,42,67,0.12);
 }
 
 .hero h2 {
     color: #FFFFFF !important;
-    font-size: 27px;
+    margin: 0 0 8px 0;
 }
 
 .hero p {
-    color: #E2E8F0 !important;
+    color: #E3EDF5 !important;
+    margin: 0;
 }
 
 .hero small {
-    color: #D5E1EF !important;
+    color: #B9D5E3 !important;
 }
 
-.stat-card {
+/* Thẻ nội dung */
+.bank-card {
     background: #FFFFFF;
-    padding: 20px;
-    border: 1px solid #DFE5ED;
-    border-radius: 13px;
-    min-height: 112px;
-}
-
-.stat-label {
-    font-size: 12px;
-    color: #58677C !important;
-}
-
-.stat-value {
-    font-size: 21px;
-    font-weight: 750;
-    color: #142B49 !important;
-    margin-top: 9px;
-    overflow-wrap: anywhere;
-}
-
-.stat-green {
-    color: #087F68 !important;
-}
-
-.panel {
-    background: #FFFFFF;
-    border: 1px solid #DFE5ED;
-    border-radius: 13px;
+    border: 1px solid #DCE5EE;
+    border-radius: 16px;
     padding: 20px;
     margin-bottom: 12px;
+    box-shadow: 0 3px 12px rgba(16,42,67,0.035);
 }
 
-.panel-title {
+.bank-card-title {
     font-size: 16px;
-    font-weight: 700;
-    color: #142B49 !important;
+    font-weight: 750;
+    color: #102A43;
 }
 
-.panel-text {
+.bank-card-description {
     font-size: 13px;
-    color: #58677C !important;
+    color: #64748B;
 }
 
-.rate-number {
-    color: #087F68 !important;
+/* Thẻ tài khoản */
+.account-card {
+    background: linear-gradient(120deg, #102A43, #176B70);
+    border-radius: 18px;
+    padding: 24px;
+    color: white;
+    margin-bottom: 15px;
+}
+
+.account-card * {
+    color: white !important;
+}
+
+.account-balance {
+    font-size: 30px;
+    font-weight: 800;
+    margin: 12px 0;
+}
+
+.account-label {
+    font-size: 12px;
+    color: #C6DFE7 !important;
+}
+
+/* Nhãn */
+.muted {
+    color: #64748B;
+    font-size: 12px;
+}
+
+.green {
+    color: #087F6A;
     font-weight: 700;
 }
 
@@ -222,11 +219,11 @@ hr {
 """, unsafe_allow_html=True)
 
 
-# =========================================================
-# 2. DATA
-# =========================================================
+# ============================================================
+# 2. DỮ LIỆU MẶC ĐỊNH
+# ============================================================
 
-FIXED_RATES = {
+LAI_SUAT_MAU = {
     1: 2.0,
     2: 2.5,
     3: 3.5,
@@ -238,1737 +235,1504 @@ FIXED_RATES = {
     36: 5.9
 }
 
-if "transactions" not in st.session_state:
-    st.session_state.transactions = []
+TRANG_THAI_MAC_DINH = {
+    "giao_dich": [],
+    "thay_doi_lai_suat": [],
+    "ket_qua_co_ky_han": None,
+    "ket_qua_khong_ky_han": None,
+    "ket_qua_so_sanh": None,
+    "ket_qua_muc_tieu": None
+}
 
-if "rate_changes" not in st.session_state:
-    st.session_state.rate_changes = []
-
-if "fixed_result" not in st.session_state:
-    st.session_state.fixed_result = None
-
-if "flex_result" not in st.session_state:
-    st.session_state.flex_result = None
-
-if "goal_target" not in st.session_state:
-    st.session_state.goal_target = 200_000_000
+for khoa, gia_tri in TRANG_THAI_MAC_DINH.items():
+    if khoa not in st.session_state:
+        st.session_state[khoa] = gia_tri
 
 
-# =========================================================
-# 3. HELPER FUNCTIONS
-# =========================================================
+# ============================================================
+# 3. HÀM HỖ TRỢ
+# ============================================================
 
-def money(value):
-    return f"{value:,.0f} VND"
+def dinh_dang_tien(so_tien):
+    """Hiển thị tiền theo định dạng Việt Nam."""
+    return f"{so_tien:,.0f}".replace(",", ".") + " ₫"
 
 
-def add_months(d, months):
-    index = d.month - 1 + months
-    year = d.year + index // 12
-    month = index % 12 + 1
-    day = min(
-        d.day,
-        calendar.monthrange(year, month)[1]
+def doc_nhom_so(n):
+    """Đọc một nhóm số có tối đa ba chữ số."""
+    chu_so = [
+        "không", "một", "hai", "ba", "bốn",
+        "năm", "sáu", "bảy", "tám", "chín"
+    ]
+
+    tram = n // 100
+    chuc = (n % 100) // 10
+    don_vi = n % 10
+
+    ket_qua = []
+
+    if tram > 0:
+        ket_qua.append(chu_so[tram] + " trăm")
+    elif chuc > 0 or don_vi > 0:
+        ket_qua.append("không trăm")
+
+    if chuc > 1:
+        ket_qua.append(chu_so[chuc] + " mươi")
+        if don_vi == 1:
+            ket_qua.append("mốt")
+        elif don_vi == 5:
+            ket_qua.append("lăm")
+        elif don_vi > 0:
+            ket_qua.append(chu_so[don_vi])
+
+    elif chuc == 1:
+        ket_qua.append("mười")
+        if don_vi == 5:
+            ket_qua.append("lăm")
+        elif don_vi > 0:
+            ket_qua.append(chu_so[don_vi])
+
+    elif don_vi > 0:
+        if tram > 0:
+            ket_qua.append("lẻ")
+        ket_qua.append(chu_so[don_vi])
+
+    return " ".join(ket_qua)
+
+
+def tien_bang_chu(so_tien):
+    """Đọc số tiền thành chữ tiếng Việt."""
+    so_tien = int(round(so_tien))
+
+    if so_tien == 0:
+        return "Không đồng"
+
+    if so_tien < 0:
+        return "Âm " + tien_bang_chu(abs(so_tien)).lower()
+
+    ten_nhom = [
+        "", "nghìn", "triệu", "tỷ",
+        "nghìn tỷ", "triệu tỷ"
+    ]
+
+    cac_nhom = []
+    while so_tien > 0:
+        cac_nhom.append(so_tien % 1000)
+        so_tien //= 1000
+
+    if len(cac_nhom) > len(ten_nhom):
+        return "Số tiền quá lớn để đọc bằng chữ"
+
+    cac_nhom = list(reversed(cac_nhom))
+    ket_qua = []
+
+    for i, nhom in enumerate(cac_nhom):
+        if nhom == 0:
+            continue
+
+        vi_tri = len(cac_nhom) - i - 1
+        chu = doc_nhom_so(nhom)
+
+        if ten_nhom[vi_tri]:
+            chu += " " + ten_nhom[vi_tri]
+
+        ket_qua.append(chu)
+
+    return " ".join(ket_qua).capitalize() + " đồng"
+
+
+def nhap_tien(nhan, gia_tri_mac_dinh, khoa, buoc=10000):
+    """
+    Nhập tiền bằng text để có thể gõ 10000.
+    Hiển thị ngay 10.000 VND và cách đọc bằng chữ.
+    """
+    gia_tri = st.text_input(
+        nhan,
+        value=str(int(gia_tri_mac_dinh)),
+        key=khoa,
+        help="Bạn có thể nhập 10000 hoặc 10.000. SAVORA sẽ tự định dạng."
     )
-    return date(year, month, day)
 
+    chuoi_so = "".join(ch for ch in gia_tri if ch.isdigit())
 
-def stat_card(label, value, green=False):
-    color_class = "stat-green" if green else ""
+    if not chuoi_so:
+        st.caption("Vui lòng nhập số tiền hợp lệ.")
+        return 0
+
+    so_tien = int(chuoi_so)
+
     st.markdown(
         f"""
-        <div class="stat-card">
-            <div class="stat-label">{html.escape(str(label))}</div>
-            <div class="stat-value {color_class}">
-                {html.escape(str(value))}
+        <div style="
+            background:#E8F5F1;
+            border:1px solid #B9DED2;
+            padding:10px 13px;
+            border-radius:9px;
+            margin-top:-5px;
+            margin-bottom:12px;
+        ">
+            <div style="font-size:12px;color:#42665C;">
+                Số tiền bạn đã nhập
+            </div>
+            <div style="font-size:18px;font-weight:800;color:#087F6A;">
+                {dinh_dang_tien(so_tien)}
+            </div>
+            <div style="font-size:12px;color:#42665C;">
+                {tien_bang_chu(so_tien)}
             </div>
         </div>
         """,
         unsafe_allow_html=True
     )
 
+    return so_tien
 
-def html_table(headers, rows):
-    """Render a readable table without Pandas."""
-    header_html = "".join(
-        f"<th>{html.escape(str(h))}</th>"
-        for h in headers
+
+def them_thang(ngay, so_thang):
+    """Cộng tháng, tự điều chỉnh ngày cuối tháng."""
+    vi_tri = ngay.month - 1 + int(so_thang)
+    nam = ngay.year + vi_tri // 12
+    thang = vi_tri % 12 + 1
+    ngay_trong_thang = min(
+        ngay.day,
+        monthrange(nam, thang)[1]
     )
+    return date(nam, thang, ngay_trong_thang)
 
-    body_html = ""
 
-    for row in rows:
-        cells = "".join(
-            f"<td>{html.escape(str(cell))}</td>"
-            for cell in row
+def bang_du_lieu(du_lieu):
+    if du_lieu:
+        st.dataframe(
+            du_lieu,
+            use_container_width=True,
+            hide_index=True
         )
-        body_html += f"<tr>{cells}</tr>"
-
-    st.markdown(
-        f"""
-        <div style="overflow-x:auto;background:#FFFFFF;
-                    border:1px solid #DFE5ED;border-radius:10px;">
-        <table style="width:100%;border-collapse:collapse;
-                      color:#172B4D;font-size:13px;">
-        <thead>
-        <tr style="background:#EDF2F7;color:#142B49;">
-        {header_html}
-        </tr>
-        </thead>
-        <tbody>{body_html}</tbody>
-        </table>
-        </div>
-        <style>
-        table th, table td {{
-            padding:12px;
-            text-align:left;
-            border-bottom:1px solid #E5EAF0;
-            color:#172B4D;
-            white-space:nowrap;
-        }}
-        table th {{
-            font-weight:700;
-        }}
-        </style>
-        """,
-        unsafe_allow_html=True
-    )
+    else:
+        st.info("Chưa có dữ liệu.")
 
 
-def svg_chart(series, title, labels=None):
-    """
-    Draw a responsive SVG line chart.
-    series = list of dictionaries:
-      {"name": ..., "values": [...], "color": ...}
-    """
-
-    if not series:
-        st.info("No chart data available.")
+def tai_csv(ten_nut, du_lieu, ten_file):
+    if not du_lieu:
         return
 
-    all_values = [
-        v
-        for item in series
-        for v in item["values"]
-    ]
+    output = io.StringIO()
+    writer = csv.DictWriter(
+        output,
+        fieldnames=list(du_lieu[0].keys())
+    )
+    writer.writeheader()
+    writer.writerows(du_lieu)
 
-    if not all_values:
-        st.info("No chart data available.")
-        return
-
-    width = 900
-    height = 340
-    left = 90
-    right = 30
-    top = 35
-    bottom = 55
-
-    plot_width = width - left - right
-    plot_height = height - top - bottom
-
-    minimum = min(all_values)
-    maximum = max(all_values)
-
-    if maximum == minimum:
-        maximum += 1
-
-    padding = (maximum - minimum) * 0.12
-    minimum -= padding
-    maximum += padding
-
-    def x_position(index, count):
-        if count <= 1:
-            return left
-        return left + index * plot_width / (count - 1)
-
-    def y_position(value):
-        return (
-            top
-            + (maximum - value)
-            / (maximum - minimum)
-            * plot_height
-        )
-
-    svg = [
-        f'<svg viewBox="0 0 {width} {height}" '
-        f'width="100%" xmlns="http://www.w3.org/2000/svg">'
-    ]
-
-    # Grid lines and labels
-
-    for i in range(5):
-
-        y = top + i * plot_height / 4
-        value = maximum - i * (maximum - minimum) / 4
-
-        svg.append(
-            f'<line x1="{left}" y1="{y}" '
-            f'x2="{width-right}" y2="{y}" '
-            'stroke="#E5EAF0" stroke-width="1"/>'
-        )
-
-        svg.append(
-            f'<text x="{left-10}" y="{y+4}" '
-            'font-size="11" text-anchor="end" fill="#58677C">'
-            f'{value/1000000:,.1f}M</text>'
-        )
-
-    # Series
-
-    for item in series:
-
-        values = item["values"]
-        points = []
-
-        for i, value in enumerate(values):
-            x = x_position(i, len(values))
-            y = y_position(value)
-            points.append(f"{x},{y}")
-
-        svg.append(
-            f'<polyline points="{" ".join(points)}" '
-            f'fill="none" stroke="{item["color"]}" '
-            'stroke-width="3" stroke-linecap="round" '
-            'stroke-linejoin="round"/>'
-        )
-
-        for i, value in enumerate(values):
-
-            x = x_position(i, len(values))
-            y = y_position(value)
-
-            svg.append(
-                f'<circle cx="{x}" cy="{y}" r="4" '
-                f'fill="{item["color"]}"/>'
-            )
-
-    # X-axis labels
-
-    if labels:
-
-        count = len(labels)
-
-        step = max(1, math.ceil(count / 7))
-
-        for i in range(0, count, step):
-
-            x = x_position(i, count)
-
-            svg.append(
-                f'<text x="{x}" y="{height-20}" '
-                'font-size="11" text-anchor="middle" '
-                'fill="#58677C">'
-                f'{html.escape(str(labels[i]))}</text>'
-            )
-
-        if count > 1 and (count - 1) % step != 0:
-
-            x = x_position(count - 1, count)
-
-            svg.append(
-                f'<text x="{x}" y="{height-20}" '
-                'font-size="11" text-anchor="middle" '
-                'fill="#58677C">'
-                f'{html.escape(str(labels[-1]))}</text>'
-            )
-
-    svg.append("</svg>")
-
-    st.markdown(
-        f"""
-        <div class="panel">
-            <div class="panel-title">{html.escape(title)}</div>
-            {''.join(svg)}
-        </div>
-        """,
-        unsafe_allow_html=True
+    st.download_button(
+        ten_nut,
+        data=output.getvalue().encode("utf-8-sig"),
+        file_name=ten_file,
+        mime="text/csv"
     )
 
 
-def fixed_calculation(
-    principal,
-    rate,
-    start,
-    months,
-    method,
-    frequency
+def the_chi_so(danh_sach):
+    cot = st.columns(len(danh_sach))
+
+    for o, thong_tin in zip(cot, danh_sach):
+        with o:
+            st.metric(
+                thong_tin[0],
+                thong_tin[1],
+                thong_tin[2] if len(thong_tin) > 2 else None
+            )
+
+
+# ============================================================
+# 4. TÍNH TOÁN TIỀN GỬI CÓ KỲ HẠN
+# ============================================================
+
+def tinh_co_ky_han(
+    tien_goc,
+    lai_suat,
+    ngay_bat_dau,
+    so_thang,
+    cach_tra_lai,
+    tan_suat
 ):
+    ngay_dao_han = them_thang(ngay_bat_dau, so_thang)
+    lai_nam = lai_suat / 100
 
-    maturity = add_months(start, months)
+    so_du = float(tien_goc)
+    tong_lai = 0
+    lai_da_tra = 0
 
-    interval = 12 // frequency
+    bang_lich = []
+    gia_tri_bieu_do = [so_du]
 
-    balance = principal
-    interest_total = 0
-    interest_paid = 0
+    khoang_thang = {
+        "Hàng tháng": 1,
+        "Hàng quý": 3,
+        "6 tháng một lần": 6,
+        "Hàng năm": 12
+    }[tan_suat]
 
-    rows = []
-    chart_values = [principal]
-    chart_labels = [start.strftime("%d/%m")]
+    ngay_hien_tai = ngay_bat_dau
+    ky = 0
 
-    current = start
-    period = 0
-
-    while current < maturity:
-
-        next_date = min(
-            add_months(current, interval),
-            maturity
+    while ngay_hien_tai < ngay_dao_han:
+        ngay_tiep_theo = min(
+            them_thang(ngay_hien_tai, khoang_thang),
+            ngay_dao_han
         )
 
-        days = (next_date - current).days
+        so_ngay = (ngay_tiep_theo - ngay_hien_tai).days
+        so_du_dau_ky = so_du
 
-        opening = balance
-
-        if method == "Reinvest interest":
-
-            interest = balance * (
-                (1 + rate / frequency)
-                ** (frequency * days / 365) - 1
-            )
-
-            balance += interest
+        if cach_tra_lai == "Tái tục cả gốc và lãi":
+            tien_lai = so_du * lai_nam * so_ngay / 365
+            so_du += tien_lai
 
         else:
+            tien_lai = tien_goc * lai_nam * so_ngay / 365
 
-            interest = principal * rate * days / 365
+            if cach_tra_lai == "Nhận lãi hàng tháng":
+                lai_da_tra += tien_lai
 
-            if method == "Monthly payout":
-                interest_paid += interest
+        tong_lai += tien_lai
+        ky += 1
 
-        interest_total += interest
-        period += 1
+        bang_lich.append({
+            "Kỳ": ky,
+            "Từ ngày": ngay_hien_tai.strftime("%d/%m/%Y"),
+            "Đến ngày": ngay_tiep_theo.strftime("%d/%m/%Y"),
+            "Số ngày": so_ngay,
+            "Số dư đầu kỳ": round(so_du_dau_ky),
+            "Tiền lãi": round(tien_lai),
+            "Lãi đã trả": round(
+                tien_lai if cach_tra_lai == "Nhận lãi hàng tháng" else 0
+            ),
+            "Số dư cuối kỳ": round(so_du)
+        })
 
-        rows.append([
-            period,
-            current.strftime("%d/%m/%Y"),
-            next_date.strftime("%d/%m/%Y"),
-            days,
-            money(opening),
-            money(interest),
-            money(interest if method == "Monthly payout" else 0),
-            money(balance)
-        ])
+        if cach_tra_lai == "Tái tục cả gốc và lãi":
+            gia_tri_bieu_do.append(so_du)
+        else:
+            gia_tri_bieu_do.append(tien_goc)
 
-        chart_values.append(balance)
-        chart_labels.append(next_date.strftime("%d/%m"))
+        ngay_hien_tai = ngay_tiep_theo
 
-        current = next_date
+    if cach_tra_lai == "Tái tục cả gốc và lãi":
+        tien_nhan_dao_han = so_du
+        tong_nhan = so_du
+        tong_lai = so_du - tien_goc
 
-    if method == "Reinvest interest":
-        maturity_amount = balance
-        total_received = balance
-
-    elif method == "Monthly payout":
-        maturity_amount = principal
-        total_received = principal + interest_paid
+    elif cach_tra_lai == "Nhận lãi hàng tháng":
+        tien_nhan_dao_han = tien_goc
+        tong_nhan = tien_goc + lai_da_tra
+        tong_lai = lai_da_tra
 
     else:
-        maturity_amount = principal + interest_total
-        total_received = maturity_amount
+        tien_nhan_dao_han = tien_goc + tong_lai
+        tong_nhan = tien_nhan_dao_han
+
+        if bang_lich:
+            bang_lich[-1]["Số dư cuối kỳ"] = round(tien_nhan_dao_han)
 
     return {
-        "principal": principal,
-        "rate": rate * 100,
-        "term": months,
-        "start": start,
-        "maturity": maturity,
-        "method": method,
-        "interest": interest_total,
-        "paid": interest_paid,
-        "maturity_amount": maturity_amount,
-        "total": total_received,
-        "rows": rows,
-        "chart_values": chart_values,
-        "chart_labels": chart_labels
+        "tien_goc": tien_goc,
+        "lai_suat": lai_suat,
+        "so_thang": so_thang,
+        "ngay_bat_dau": ngay_bat_dau,
+        "ngay_dao_han": ngay_dao_han,
+        "cach_tra_lai": cach_tra_lai,
+        "tong_lai": tong_lai,
+        "lai_da_tra": lai_da_tra,
+        "tien_dao_han": tien_nhan_dao_han,
+        "tong_nhan": tong_nhan,
+        "bang_lich": bang_lich,
+        "bieu_do": gia_tri_bieu_do
     }
 
 
-def flexible_calculation(
-    principal,
-    rate,
-    start,
-    months,
-    transactions,
-    rate_changes
+# ============================================================
+# 5. TÍNH TOÁN TIỀN GỬI KHÔNG KỲ HẠN
+# ============================================================
+
+def tinh_khong_ky_han(
+    tien_goc,
+    lai_suat,
+    ngay_bat_dau,
+    so_thang,
+    giao_dich,
+    thay_doi_lai_suat
 ):
+    """
+    Tính lãi trên số dư thực tế từng ngày, cơ sở actual/365.
+    Giao dịch có hiệu lực đầu ngày.
+    Lãi được cộng vào số dư cuối tháng hoặc ngày cuối mô phỏng.
+    """
 
-    end = add_months(start, months)
+    ngay_ket_thuc = them_thang(ngay_bat_dau, so_thang)
 
-    tx_map = {}
+    giao_dich_theo_ngay = {}
+    for gd in giao_dich:
+        giao_dich_theo_ngay.setdefault(gd["ngay"], []).append(gd)
 
-    for tx in transactions:
-        tx_map.setdefault(tx["date"], []).append(tx)
-
-    rate_map = {}
-
-    for change in rate_changes:
-        rate_map[change["date"]] = change["rate"] / 100
-
-    balance = principal
-    current_rate = rate
-    accrued = 0
-    total_interest = 0
-
-    daily_rows = []
-    monthly_rows = []
-
-    chart_values = [principal]
-    chart_labels = [start.strftime("%d/%m")]
-
-    monthly = {}
-
-    current = start
-
-    while current < end:
-
-        if current in rate_map:
-            current_rate = rate_map[current]
-
-        opening = balance
-        deposits = 0
-        withdrawals = 0
-
-        for tx in tx_map.get(current, []):
-
-            amount = tx["amount"]
-
-            if tx["type"] == "Deposit":
-
-                balance += amount
-                deposits += amount
-
-            else:
-
-                if amount > balance:
-                    raise ValueError(
-                        "Withdrawal exceeds balance on "
-                        + current.strftime("%d/%m/%Y")
-                    )
-
-                balance -= amount
-                withdrawals += amount
-
-        interest = balance * current_rate / 365
-
-        accrued += interest
-        total_interest += interest
-
-        month_end = (
-            current.day == calendar.monthrange(
-                current.year,
-                current.month
-            )[1]
+    lai_suat_theo_ngay = {}
+    for thay_doi in thay_doi_lai_suat:
+        lai_suat_theo_ngay[thay_doi["ngay"]] = (
+            thay_doi["lai_suat"] / 100
         )
 
-        final_day = current == end - timedelta(days=1)
+    so_du = float(tien_goc)
+    lai_hien_tai = lai_suat / 100
+    lai_tich_luy = 0
+    tong_lai = 0
 
-        credited = 0
+    lich_ngay = []
+    lich_thang = []
 
-        if month_end or final_day:
+    bieu_do = [so_du]
 
-            credited = accrued
-            balance += accrued
-            accrued = 0
+    tong_hop_thang = {}
 
-        month_key = current.strftime("%Y-%m")
+    ngay = ngay_bat_dau
 
-        if month_key not in monthly:
+    while ngay < ngay_ket_thuc:
 
-            monthly[month_key] = {
-                "deposits": 0,
-                "withdrawals": 0,
-                "interest": 0,
-                "credited": 0,
-                "balance": balance
+        if ngay in lai_suat_theo_ngay:
+            lai_hien_tai = lai_suat_theo_ngay[ngay]
+
+        so_du_dau_ngay = so_du
+        tien_gui = 0
+        tien_rut = 0
+
+        for gd in giao_dich_theo_ngay.get(ngay, []):
+            so_tien = gd["so_tien"]
+
+            if gd["loai"] == "Gửi tiền":
+                so_du += so_tien
+                tien_gui += so_tien
+
+            else:
+                if so_tien > so_du:
+                    raise ValueError(
+                        "Số tiền rút vượt quá số dư vào ngày "
+                        + ngay.strftime("%d/%m/%Y")
+                    )
+
+                so_du -= so_tien
+                tien_rut += so_tien
+
+        tien_lai_ngay = so_du * lai_hien_tai / 365
+        lai_tich_luy += tien_lai_ngay
+        tong_lai += tien_lai_ngay
+
+        ngay_cuoi = (
+            ngay == ngay_ket_thuc - timedelta(days=1)
+        )
+
+        da_cong_lai = 0
+
+        if (
+            ngay.day == monthrange(ngay.year, ngay.month)[1]
+            or ngay_cuoi
+        ):
+            da_cong_lai = lai_tich_luy
+            so_du += lai_tich_luy
+            lai_tich_luy = 0
+
+        khoa_thang = ngay.strftime("%Y-%m")
+
+        if khoa_thang not in tong_hop_thang:
+            tong_hop_thang[khoa_thang] = {
+                "gui": 0,
+                "rut": 0,
+                "lai": 0,
+                "da_cong": 0,
+                "so_du": so_du
             }
 
-        monthly[month_key]["deposits"] += deposits
-        monthly[month_key]["withdrawals"] += withdrawals
-        monthly[month_key]["interest"] += interest
-        monthly[month_key]["credited"] += credited
-        monthly[month_key]["balance"] = balance
+        tong_hop_thang[khoa_thang]["gui"] += tien_gui
+        tong_hop_thang[khoa_thang]["rut"] += tien_rut
+        tong_hop_thang[khoa_thang]["lai"] += tien_lai_ngay
+        tong_hop_thang[khoa_thang]["da_cong"] += da_cong_lai
+        tong_hop_thang[khoa_thang]["so_du"] = so_du
 
-        daily_rows.append([
-            current.strftime("%d/%m/%Y"),
-            money(opening),
-            money(deposits),
-            money(withdrawals),
-            money(interest),
-            money(credited),
-            money(balance),
-            f"{current_rate*100:.2f}%"
-        ])
+        lich_ngay.append({
+            "Ngày": ngay.strftime("%d/%m/%Y"),
+            "Số dư đầu ngày": round(so_du_dau_ngay),
+            "Tiền gửi": round(tien_gui),
+            "Tiền rút": round(tien_rut),
+            "Lãi trong ngày": round(tien_lai_ngay),
+            "Lãi được cộng": round(da_cong_lai),
+            "Số dư cuối ngày": round(so_du),
+            "Lãi suất năm": f"{lai_hien_tai * 100:.2f}%"
+        })
 
-        if month_end or final_day:
-            chart_values.append(balance)
-            chart_labels.append(current.strftime("%d/%m"))
+        if (
+            ngay.day == monthrange(ngay.year, ngay.month)[1]
+            or ngay_cuoi
+        ):
+            bieu_do.append(so_du)
 
-        current += timedelta(days=1)
+        ngay += timedelta(days=1)
 
-    for month, values in monthly.items():
-
-        monthly_rows.append([
-            month,
-            money(values["deposits"]),
-            money(values["withdrawals"]),
-            money(values["interest"]),
-            money(values["credited"]),
-            money(values["balance"])
-        ])
+    for thang, du_lieu in tong_hop_thang.items():
+        lich_thang.append({
+            "Tháng": thang,
+            "Tiền gửi": round(du_lieu["gui"]),
+            "Tiền rút": round(du_lieu["rut"]),
+            "Lãi phát sinh": round(du_lieu["lai"]),
+            "Lãi đã cộng": round(du_lieu["da_cong"]),
+            "Số dư cuối tháng": round(du_lieu["so_du"])
+        })
 
     return {
-        "principal": principal,
-        "rate": rate * 100,
-        "duration": months,
-        "start": start,
-        "end": end,
-        "interest": total_interest,
-        "balance": balance,
-        "daily_rows": daily_rows,
-        "monthly_rows": monthly_rows,
-        "chart_values": chart_values,
-        "chart_labels": chart_labels
+        "tien_goc": tien_goc,
+        "lai_suat": lai_suat,
+        "ngay_bat_dau": ngay_bat_dau,
+        "ngay_ket_thuc": ngay_ket_thuc,
+        "so_thang": so_thang,
+        "tong_lai": tong_lai,
+        "so_du": so_du,
+        "lich_ngay": lich_ngay,
+        "lich_thang": lich_thang,
+        "bieu_do": bieu_do
     }
 
 
-# =========================================================
-# 4. SIDEBAR
-# =========================================================
+# ============================================================
+# 6. MÁY TÍNH MỤC TIÊU TIẾT KIỆM
+# ============================================================
+
+def tinh_muc_tieu(muc_tieu, hien_tai, gui_hang_thang, lai_suat):
+    so_du = float(hien_tai)
+    lai_thang = lai_suat / 100 / 12
+
+    lich = []
+    bieu_do = [so_du]
+    thang = 0
+
+    while so_du < muc_tieu and thang < 1200:
+        tien_lai = so_du * lai_thang
+        so_du += tien_lai + gui_hang_thang
+        thang += 1
+
+        lich.append({
+            "Tháng": thang,
+            "Tiền góp": round(gui_hang_thang),
+            "Tiền lãi": round(tien_lai),
+            "Tổng số dư": round(so_du)
+        })
+
+        bieu_do.append(so_du)
+
+        if gui_hang_thang == 0 and lai_thang == 0:
+            break
+
+    return {
+        "dat_muc_tieu": so_du >= muc_tieu,
+        "so_thang": thang,
+        "so_du": so_du,
+        "lich": lich,
+        "bieu_do": bieu_do
+    }
+
+
+# ============================================================
+# 7. THANH ĐIỀU HƯỚNG
+# ============================================================
 
 with st.sidebar:
 
     st.markdown(
-        '<div class="savora-brand">SAVORA.</div>',
+        '<div class="savora-brand">💎 SAVORA</div>',
         unsafe_allow_html=True
     )
 
     st.markdown(
-        '<div class="savora-sub">DIGITAL SAVINGS PLATFORM</div>',
+        '<div class="savora-sub">NỀN TẢNG TIẾT KIỆM SỐ</div>',
         unsafe_allow_html=True
     )
 
     st.divider()
 
-    page = st.radio(
-        "MAIN MENU",
+    trang = st.radio(
+        "DANH MỤC",
         [
-            "Dashboard",
-            "Fixed-term Savings",
-            "Non-term Savings",
-            "Comparison",
-            "Savings Goal",
-            "Reports"
+            "Tổng quan",
+            "Tiết kiệm có kỳ hạn",
+            "Tiết kiệm không kỳ hạn",
+            "So sánh tiết kiệm",
+            "Mục tiêu tiết kiệm",
+            "Báo cáo tài chính"
         ]
     )
 
     st.divider()
 
-    st.markdown("**PLATFORM STATUS**")
-    st.success("Demo Mode")
-    st.caption("Currency: VND")
-    st.caption("Version 2.2")
+    st.markdown("**TRẠNG THÁI HỆ THỐNG**")
+    st.success("Hệ thống mô phỏng đang hoạt động")
+    st.caption("Đơn vị tiền tệ: Việt Nam Đồng")
+    st.caption("Phiên bản SAVORA 4.0")
 
 
-# =========================================================
-# 5. DASHBOARD
-# =========================================================
+# ============================================================
+# 8. TRANG TỔNG QUAN
+# ============================================================
 
-if page == "Dashboard":
+if trang == "Tổng quan":
 
     st.markdown("""
     <div class="hero">
-        <h2>Welcome to SAVORA</h2>
-        <p>Your savings. Your future. Your financial control.</p>
-        <small>Digital Savings Management</small>
+        <h2>Xin chào, chào mừng đến với SAVORA!</h2>
+        <p>Quản lý tiền gửi, theo dõi lãi suất và xây dựng kế hoạch tài chính.</p>
+        <small>Nền tảng quản lý tiết kiệm kỹ thuật số</small>
     </div>
     """, unsafe_allow_html=True)
 
-    fixed = st.session_state.fixed_result
-    flexible = st.session_state.flex_result
+    co_ky_han = st.session_state.ket_qua_co_ky_han
+    khong_ky_han = st.session_state.ket_qua_khong_ky_han
 
-    fixed_balance = fixed["total"] if fixed else 0
-    flex_balance = flexible["balance"] if flexible else 0
+    so_du_co_ky_han = (
+        co_ky_han["tong_nhan"] if co_ky_han else 0
+    )
 
-    total_balance = fixed_balance + flex_balance
+    so_du_khong_ky_han = (
+        khong_ky_han["so_du"] if khong_ky_han else 0
+    )
 
-    fixed_interest = fixed["interest"] if fixed else 0
-    flex_interest = flexible["interest"] if flexible else 0
+    tong_so_du = so_du_co_ky_han + so_du_khong_ky_han
 
-    total_interest = fixed_interest + flex_interest
+    tong_lai = (
+        (co_ky_han["tong_lai"] if co_ky_han else 0)
+        +
+        (khong_ky_han["tong_lai"] if khong_ky_han else 0)
+    )
 
-    st.subheader("Financial Overview")
+    so_san_pham = (
+        int(co_ky_han is not None)
+        + int(khong_ky_han is not None)
+    )
 
-    a, b, c = st.columns(3)
+    st.subheader("Tổng quan tài chính")
 
-    with a:
-        stat_card("TOTAL SAVINGS", money(total_balance))
+    the_chi_so([
+        ("TỔNG TIỀN TIẾT KIỆM", dinh_dang_tien(tong_so_du)),
+        ("TỔNG TIỀN LÃI", dinh_dang_tien(tong_lai)),
+        ("SẢN PHẨM ĐANG MÔ PHỎNG", str(so_san_pham))
+    ])
 
-    with b:
-        stat_card(
-            "TOTAL INTEREST EARNED",
-            money(total_interest),
-            True
-        )
+    st.markdown("""
+    <div class="account-card">
+        <div class="account-label">TÀI KHOẢN TIẾT KIỆM SAVORA</div>
+        <div style="font-size:17px;font-weight:700;">Tài khoản mô phỏng</div>
+        <div class="account-label">TỔNG GIÁ TRỊ TÀI SẢN</div>
+    </div>
+    """, unsafe_allow_html=True)
 
-    with c:
-        stat_card("ACTIVE PRODUCTS", int(bool(fixed)) + int(bool(flexible)))
-
-    st.write("")
+    st.metric("Tổng tài sản tiết kiệm", dinh_dang_tien(tong_so_du))
 
     a, b = st.columns(2)
 
     with a:
-        stat_card("FIXED-TERM BALANCE", money(fixed_balance))
+        st.markdown("""
+        <div class="bank-card">
+            <div class="bank-card-title">🔒 Tiết kiệm có kỳ hạn</div>
+            <p class="bank-card-description">
+                Gửi tiền trong một khoảng thời gian xác định,
+                hưởng mức lãi suất cố định theo mô phỏng.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        st.metric("Số dư có kỳ hạn", dinh_dang_tien(so_du_co_ky_han))
 
     with b:
-        stat_card("NON-TERM BALANCE", money(flex_balance))
+        st.markdown("""
+        <div class="bank-card">
+            <div class="bank-card-title">💧 Tiết kiệm không kỳ hạn</div>
+            <p class="bank-card-description">
+                Linh hoạt gửi thêm và rút tiền,
+                lãi được tính dựa trên số dư từng ngày.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        st.metric("Số dư không kỳ hạn", dinh_dang_tien(so_du_khong_ky_han))
 
     st.divider()
 
-    st.subheader("Savings Products")
+    st.subheader("Lịch sử giao dịch gần đây")
 
-    a, b = st.columns(2)
-
-    with a:
-        st.markdown("""
-        <div class="panel">
-            <div class="panel-title">🔒 Fixed-term Savings</div>
-            <p class="panel-text">
-                Stable interest rates and a predefined maturity date.
-                Suitable for planned savings.
-            </p>
-            <span class="rate-number">Predictable returns</span>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with b:
-        st.markdown("""
-        <div class="panel">
-            <div class="panel-title">💧 Non-term Savings</div>
-            <p class="panel-text">
-                Flexible deposits and withdrawals with daily interest
-                calculation.
-            </p>
-            <span class="rate-number">Flexible access</span>
-        </div>
-        """, unsafe_allow_html=True)
-
-    if total_balance > 0:
-
-        st.subheader("Portfolio Allocation")
-
-        fixed_pct = fixed_balance / total_balance * 100
-        flex_pct = flex_balance / total_balance * 100
-
-        st.markdown(
-            f"""
-            <div class="panel">
-                <div style="display:flex;justify-content:space-between;
-                            color:#172B4D;font-size:13px;">
-                    <b>Fixed-term</b><b>{fixed_pct:.1f}%</b>
-                </div>
-                <div style="height:13px;background:#E5EAF0;
-                            border-radius:10px;margin:8px 0 15px;">
-                    <div style="height:13px;width:{fixed_pct}%;
-                                background:#142B49;border-radius:10px;">
-                    </div>
-                </div>
-                <div style="display:flex;justify-content:space-between;
-                            color:#172B4D;font-size:13px;">
-                    <b>Non-term</b><b>{flex_pct:.1f}%</b>
-                </div>
-                <div style="height:13px;background:#E5EAF0;
-                            border-radius:10px;margin:8px 0;">
-                    <div style="height:13px;width:{flex_pct}%;
-                                background:#087F68;border-radius:10px;">
-                    </div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True
+    if st.session_state.giao_dich:
+        lich_su = sorted(
+            st.session_state.giao_dich,
+            key=lambda x: x["ngay"],
+            reverse=True
         )
 
+        bang = []
 
-# =========================================================
-# 6. FIXED-TERM
-# =========================================================
+        for gd in lich_su[:8]:
+            bang.append({
+                "Ngày giao dịch": gd["ngay"].strftime("%d/%m/%Y"),
+                "Loại giao dịch": gd["loai"],
+                "Số tiền": dinh_dang_tien(gd["so_tien"])
+            })
 
-elif page == "Fixed-term Savings":
+        bang_du_lieu(bang)
 
-    st.title("Fixed-term Savings")
+    else:
+        st.info(
+            "Bạn chưa có giao dịch nào. "
+            "Hãy bắt đầu bằng cách tạo một khoản tiết kiệm."
+        )
 
-    st.caption("Fixed interest rate deposit management.")
-
-    st.info(
-        "Interest rates below are illustrative data. "
-        "They are not live bank rates."
+    st.caption(
+        "Lưu ý: SAVORA là ứng dụng mô phỏng phục vụ học tập và trình diễn, "
+        "không phải dịch vụ ngân hàng thực tế."
     )
 
-    left, right = st.columns([1, 1.3])
 
-    with left:
+# ============================================================
+# 9. TIẾT KIỆM CÓ KỲ HẠN
+# ============================================================
 
-        st.subheader("Deposit Configuration")
+elif trang == "Tiết kiệm có kỳ hạn":
 
-        principal = st.number_input(
-            "Deposit Amount (VND)",
-            min_value=1000.0,
-            value=100_000_000.0,
-            step=1_000_000.0,
-            key="fp"
+    st.title("Tiết kiệm có kỳ hạn")
+    st.caption("Mô phỏng khoản tiền gửi với thời hạn và lãi suất xác định.")
+
+    st.info(
+        "Lãi suất mẫu dưới đây chỉ phục vụ mô phỏng. "
+        "Đây không phải lãi suất cập nhật trực tiếp từ ngân hàng."
+    )
+
+    trai, phai = st.columns([1, 1.1])
+
+    with trai:
+
+        st.subheader("Thông tin khoản tiền gửi")
+
+        tien_goc = nhap_tien(
+            "Số tiền muốn gửi (VND)",
+            100_000_000,
+            "co_ky_han_tien_goc"
         )
 
-        start = st.date_input(
-            "Start Date",
-            date.today(),
-            key="fs"
+        ngay_gui = st.date_input(
+            "Ngày gửi tiền",
+            value=date.today(),
+            key="co_ky_han_ngay_gui"
         )
 
-        term = st.selectbox(
-            "Deposit Term",
-            list(FIXED_RATES.keys()),
-            format_func=lambda x: f"{x} months",
-            key="ft"
+        ky_han = st.selectbox(
+            "Kỳ hạn gửi",
+            list(LAI_SUAT_MAU.keys()),
+            format_func=lambda x: f"{x} tháng",
+            key="co_ky_han_ky_han"
         )
 
-        rate = st.number_input(
-            "Interest Rate (% / year)",
+        lai_suat = st.number_input(
+            "Lãi suất năm (%)",
             min_value=0.0,
             max_value=100.0,
-            value=float(FIXED_RATES[term]),
+            value=float(LAI_SUAT_MAU[ky_han]),
             step=0.1,
-            key="fr"
+            key="co_ky_han_lai_suat"
         )
 
-        method = st.selectbox(
-            "Interest Payment",
+        cach_tra_lai = st.selectbox(
+            "Hình thức nhận lãi",
             [
-                "At maturity",
-                "Monthly payout",
-                "Reinvest interest"
+                "Nhận lãi cuối kỳ",
+                "Nhận lãi hàng tháng",
+                "Tái tục cả gốc và lãi"
             ]
         )
 
-        frequency = st.selectbox(
-            "Reinvestment Frequency",
-            [12, 4, 2, 1],
-            format_func=lambda x: {
-                12: "Monthly",
-                4: "Quarterly",
-                2: "Semi-annually",
-                1: "Annually"
-            }[x],
-            disabled=method != "Reinvest interest"
+        tan_suat = st.selectbox(
+            "Tần suất tái đầu tư",
+            [
+                "Hàng tháng",
+                "Hàng quý",
+                "6 tháng một lần",
+                "Hàng năm"
+            ],
+            disabled=cach_tra_lai != "Tái tục cả gốc và lãi"
         )
 
-        run = st.button(
-            "Calculate Deposit",
+        tinh_toan = st.button(
+            "Tính toán khoản tiết kiệm",
             type="primary",
             use_container_width=True
         )
 
-    with right:
+    with phai:
 
-        st.subheader("Interest Rate Table")
+        st.subheader("Bảng lãi suất tham khảo")
 
-        rate_rows = [
-            [f"{k} months", f"{v:.2f}%"]
-            for k, v in FIXED_RATES.items()
-        ]
+        bang_lai_suat = []
 
-        html_table(
-            ["Deposit Term", "Annual Interest Rate"],
-            rate_rows
-        )
+        for ky, lai in LAI_SUAT_MAU.items():
+            bang_lai_suat.append({
+                "Kỳ hạn": f"{ky} tháng",
+                "Lãi suất năm": f"{lai:.2f}%"
+            })
+
+        bang_du_lieu(bang_lai_suat)
 
         st.markdown("""
-        <div class="panel">
-            <div class="panel-title">Product Features</div>
-            <p class="panel-text">
-                • Fixed annual interest rate<br>
-                • Defined maturity date<br>
-                • Periodic interest payout<br>
-                • Interest reinvestment simulation<br>
-                • Early withdrawal estimation
+        <div class="bank-card">
+            <div class="bank-card-title">Đặc điểm sản phẩm</div>
+            <p class="bank-card-description">
+                • Lãi suất cố định trong thời hạn mô phỏng<br>
+                • Có ngày đáo hạn cụ thể<br>
+                • Nhiều hình thức nhận lãi<br>
+                • Có thể mô phỏng tái đầu tư<br>
+                • Có công cụ ước tính rút trước hạn
             </p>
         </div>
         """, unsafe_allow_html=True)
 
-    if run:
+    if tinh_toan:
 
-        st.session_state.fixed_result = fixed_calculation(
-            principal,
-            rate / 100,
-            start,
-            term,
-            method,
-            frequency
-        )
+        if tien_goc <= 0:
+            st.error("Số tiền gửi phải lớn hơn 0.")
 
-    result = st.session_state.fixed_result
-
-    if result:
-
-        st.divider()
-
-        st.subheader("Deposit Results")
-
-        a, b, c, d = st.columns(4)
-
-        with a:
-            stat_card("PRINCIPAL", money(result["principal"]))
-
-        with b:
-            stat_card("INTEREST EARNED", money(result["interest"]), True)
-
-        with c:
-            stat_card("MATURITY VALUE", money(result["maturity_amount"]))
-
-        with d:
-            stat_card("TOTAL RECEIVED", money(result["total"]))
-
-        st.success(
-            "Maturity date: "
-            + result["maturity"].strftime("%d/%m/%Y")
-        )
-
-        if result["method"] == "Monthly payout":
-
-            st.info(
-                "Interest is paid periodically. "
-                "Principal is returned at maturity. "
-                "Total periodic interest: "
-                + money(result["paid"])
+        else:
+            st.session_state.ket_qua_co_ky_han = tinh_co_ky_han(
+                tien_goc,
+                lai_suat,
+                ngay_gui,
+                ky_han,
+                cach_tra_lai,
+                tan_suat
             )
 
-        st.subheader("Asset Growth")
+    ket_qua = st.session_state.ket_qua_co_ky_han
 
-        svg_chart(
-            [
-                {
-                    "name": "Balance",
-                    "values": result["chart_values"],
-                    "color": "#142B49"
-                }
-            ],
-            "Fixed-term Growth",
-            result["chart_labels"]
+    if ket_qua:
+
+        st.divider()
+        st.subheader("Kết quả khoản tiết kiệm")
+
+        the_chi_so([
+            ("TIỀN GỐC", dinh_dang_tien(ket_qua["tien_goc"])),
+            ("TỔNG TIỀN LÃI", dinh_dang_tien(ket_qua["tong_lai"])),
+            ("TIỀN NHẬN ĐÁO HẠN", dinh_dang_tien(ket_qua["tien_dao_han"])),
+            ("TỔNG GIÁ TRỊ NHẬN", dinh_dang_tien(ket_qua["tong_nhan"]))
+        ])
+
+        st.success(
+            "Ngày đáo hạn: "
+            + ket_qua["ngay_dao_han"].strftime("%d/%m/%Y")
         )
 
-        st.subheader("Detailed Interest Schedule")
+        if ket_qua["cach_tra_lai"] == "Nhận lãi hàng tháng":
+            st.info(
+                "Tổng lãi dự kiến nhận định kỳ: "
+                + dinh_dang_tien(ket_qua["lai_da_tra"])
+                + ". Tiền gốc được hoàn trả vào ngày đáo hạn."
+            )
 
-        html_table(
-            [
-                "Period",
-                "Start",
-                "End",
-                "Days",
-                "Opening Balance",
-                "Interest",
-                "Paid",
-                "Closing Balance"
-            ],
-            result["rows"]
-        )
+        st.subheader("Biểu đồ tăng trưởng tài sản")
+
+        st.line_chart({
+            "Giá trị khoản tiết kiệm": ket_qua["bieu_do"]
+        })
+
+        st.subheader("Lịch tính lãi chi tiết")
+
+        bang_du_lieu(ket_qua["bang_lich"])
 
         st.divider()
 
-        st.subheader("Early Withdrawal Simulator")
+        st.subheader("Mô phỏng rút tiền trước hạn")
 
         a, b = st.columns(2)
 
         with a:
-
-            withdrawal_date = st.date_input(
-                "Withdrawal Date",
+            ngay_rut = st.date_input(
+                "Ngày muốn rút tiền",
                 value=min(
-                    result["start"] + timedelta(days=30),
-                    result["maturity"]
+                    ket_qua["ngay_bat_dau"] + timedelta(days=30),
+                    ket_qua["ngay_dao_han"]
                 ),
-                min_value=result["start"],
-                max_value=result["maturity"],
-                key="wd"
+                min_value=ket_qua["ngay_bat_dau"],
+                max_value=ket_qua["ngay_dao_han"],
+                key="ngay_rut_truoc_han"
             )
 
         with b:
-
-            early_rate = st.number_input(
-                "Early Withdrawal Rate (% / year)",
+            lai_suat_rut = st.number_input(
+                "Lãi suất rút trước hạn (%/năm)",
                 min_value=0.0,
                 max_value=100.0,
                 value=0.1,
                 step=0.05
             )
 
-        days = (withdrawal_date - result["start"]).days
+        so_ngay_gui = (
+            ngay_rut - ket_qua["ngay_bat_dau"]
+        ).days
 
-        early_interest = (
-            result["principal"] * early_rate / 100 * days / 365
+        tien_lai_rut = (
+            ket_qua["tien_goc"]
+            * lai_suat_rut / 100
+            * so_ngay_gui / 365
         )
 
-        early_amount = result["principal"] + early_interest
+        tien_nhan_rut = ket_qua["tien_goc"] + tien_lai_rut
 
-        x, y, z = st.columns(3)
-
-        x.metric("Days Held", days)
-        y.metric("Interest", money(early_interest))
-        z.metric("Withdrawal Amount", money(early_amount))
+        the_chi_so([
+            ("SỐ NGÀY ĐÃ GỬI", str(so_ngay_gui)),
+            ("TIỀN LÃI ƯỚC TÍNH", dinh_dang_tien(tien_lai_rut)),
+            ("TỔNG TIỀN ƯỚC TÍNH", dinh_dang_tien(tien_nhan_rut))
+        ])
 
         st.warning(
-            "Illustrative estimate only. Actual early withdrawal "
-            "conditions depend on the bank's product agreement."
+            "Đây là kết quả mô phỏng. "
+            "Quy định rút trước hạn thực tế tùy thuộc hợp đồng của ngân hàng."
         )
 
 
-# =========================================================
-# 7. NON-TERM
-# =========================================================
+# ============================================================
+# 10. TIẾT KIỆM KHÔNG KỲ HẠN
+# ============================================================
 
-elif page == "Non-term Savings":
+elif trang == "Tiết kiệm không kỳ hạn":
 
-    st.title("Non-term Savings")
-
-    st.caption("Flexible savings with daily interest accrual.")
+    st.title("Tiết kiệm không kỳ hạn")
+    st.caption("Quản lý số dư linh hoạt và mô phỏng lãi phát sinh từng ngày.")
 
     st.info(
-        "Interest is calculated on daily balances using actual/365 "
-        "and credited monthly in this simulation."
+        "Mô hình tính lãi theo số dư thực tế mỗi ngày, "
+        "cơ sở 365 ngày/năm. Lãi được cộng vào cuối tháng."
     )
 
     a, b = st.columns(2)
 
     with a:
 
-        principal = st.number_input(
-            "Initial Deposit (VND)",
-            min_value=1000.0,
-            value=50_000_000.0,
-            step=1_000_000.0,
-            key="np"
+        tien_goc = nhap_tien(
+            "Số tiền ban đầu (VND)",
+            50_000_000,
+            "khong_ky_han_tien_goc"
         )
 
-        start = st.date_input(
-            "Start Date",
-            date.today(),
-            key="ns"
+        ngay_gui = st.date_input(
+            "Ngày bắt đầu",
+            value=date.today(),
+            key="khong_ky_han_ngay_gui"
         )
 
-        rate = st.number_input(
-            "Annual Interest Rate (%)",
+        lai_suat = st.number_input(
+            "Lãi suất năm (%)",
             min_value=0.0,
             max_value=100.0,
             value=0.5,
-            step=0.05,
-            key="nr"
-        )
-
-        duration = st.number_input(
-            "Duration (Months)",
-            min_value=1,
-            max_value=120,
-            value=12,
-            key="nd"
+            step=0.05
         )
 
     with b:
 
+        so_thang = st.number_input(
+            "Thời gian mô phỏng (tháng)",
+            min_value=1,
+            max_value=120,
+            value=12
+        )
+
         st.markdown("""
-        <div class="panel">
-            <div class="panel-title">Account Characteristics</div>
-            <p class="panel-text">
-                • No fixed maturity date<br>
-                • Flexible deposits<br>
-                • Flexible withdrawals<br>
-                • Daily interest accrual<br>
-                • Variable interest rates<br>
-                • Monthly interest capitalization
+        <div class="bank-card">
+            <div class="bank-card-title">Đặc điểm tài khoản</div>
+            <p class="bank-card-description">
+                • Linh hoạt gửi và rút tiền<br>
+                • Tính lãi dựa trên số dư thực tế<br>
+                • Có thể thay đổi lãi suất<br>
+                • Lãi được cộng theo tháng trong mô phỏng<br>
+                • Theo dõi lịch sử giao dịch
             </p>
         </div>
         """, unsafe_allow_html=True)
 
+    ngay_ket_thuc = them_thang(ngay_gui, int(so_thang))
+
     st.divider()
+    st.subheader("Quản lý giao dịch")
 
-    st.subheader("Transaction Management")
+    with st.form("form_giao_dich", clear_on_submit=True):
 
-    with st.form("new_transaction"):
+        c1, c2, c3 = st.columns(3)
 
-        tx_date = st.date_input(
-            "Transaction Date",
-            start,
-            key="ntd"
+        with c1:
+            ngay_giao_dich = st.date_input(
+                "Ngày giao dịch",
+                value=ngay_gui
+            )
+
+        with c2:
+            loai_giao_dich = st.selectbox(
+                "Loại giao dịch",
+                ["Gửi tiền", "Rút tiền"]
+            )
+
+        with c3:
+            tien_giao_dich = st.text_input(
+                "Số tiền giao dịch (VND)",
+                value="1000000"
+            )
+
+        so_giao_dich = int(
+            "".join(
+                x for x in tien_giao_dich if x.isdigit()
+            ) or "0"
         )
 
-        tx_type = st.selectbox(
-            "Transaction Type",
-            ["Deposit", "Withdrawal"]
+        st.caption(
+            "Số tiền giao dịch: "
+            + dinh_dang_tien(so_giao_dich)
+            + " | "
+            + tien_bang_chu(so_giao_dich)
         )
 
-        tx_amount = st.number_input(
-            "Amount (VND)",
-            min_value=1.0,
-            value=1_000_000.0,
-            step=100_000.0
-        )
+        them_giao_dich = st.form_submit_button("Thêm giao dịch")
 
-        add_tx = st.form_submit_button("Add Transaction")
+        if them_giao_dich:
 
-        if add_tx:
+            if not ngay_gui <= ngay_giao_dich < ngay_ket_thuc:
+                st.error("Ngày giao dịch nằm ngoài thời gian mô phỏng.")
 
-            end = add_months(start, duration)
-
-            if not start <= tx_date < end:
-
-                st.error("Transaction date is outside the simulation period.")
+            elif so_giao_dich <= 0:
+                st.error("Số tiền giao dịch phải lớn hơn 0.")
 
             else:
-
-                st.session_state.transactions.append({
-                    "date": tx_date,
-                    "type": tx_type,
-                    "amount": tx_amount
+                st.session_state.giao_dich.append({
+                    "ngay": ngay_giao_dich,
+                    "loai": loai_giao_dich,
+                    "so_tien": so_giao_dich
                 })
 
-                st.success("Transaction added.")
+                st.session_state.ket_qua_khong_ky_han = None
+                st.success("Đã thêm giao dịch.")
 
-    if st.session_state.transactions:
+    if st.session_state.giao_dich:
 
-        tx_rows = [
-            [
-                x["date"].strftime("%d/%m/%Y"),
-                x["type"],
-                money(x["amount"])
-            ]
-            for x in st.session_state.transactions
-        ]
+        st.write("**Danh sách giao dịch đã nhập**")
 
-        html_table(
-            ["Date", "Type", "Amount"],
-            tx_rows
-        )
+        danh_sach_gd = []
 
-        if st.button("Clear Transactions"):
-            st.session_state.transactions = []
+        for gd in sorted(
+            st.session_state.giao_dich,
+            key=lambda x: x["ngay"]
+        ):
+            danh_sach_gd.append({
+                "Ngày": gd["ngay"].strftime("%d/%m/%Y"),
+                "Loại giao dịch": gd["loai"],
+                "Số tiền": dinh_dang_tien(gd["so_tien"])
+            })
+
+        bang_du_lieu(danh_sach_gd)
+
+        if st.button("Xóa toàn bộ giao dịch"):
+            st.session_state.giao_dich = []
+            st.session_state.ket_qua_khong_ky_han = None
             st.rerun()
 
     st.divider()
+    st.subheader("Điều chỉnh lãi suất")
 
-    st.subheader("Interest Rate Changes")
+    with st.form("form_doi_lai_suat", clear_on_submit=True):
 
-    with st.form("new_rate"):
+        c1, c2 = st.columns(2)
 
-        rate_date = st.date_input(
-            "Effective Date",
-            start + timedelta(days=30),
-            key="nrd"
-        )
+        with c1:
+            ngay_ap_dung = st.date_input(
+                "Ngày bắt đầu áp dụng",
+                value=min(
+                    ngay_gui + timedelta(days=30),
+                    ngay_ket_thuc - timedelta(days=1)
+                )
+            )
 
-        new_rate = st.number_input(
-            "New Annual Rate (%)",
-            min_value=0.0,
-            max_value=100.0,
-            value=0.75,
-            step=0.05
-        )
+        with c2:
+            lai_suat_moi = st.number_input(
+                "Lãi suất mới (%/năm)",
+                min_value=0.0,
+                max_value=100.0,
+                value=0.75,
+                step=0.05
+            )
 
-        add_rate = st.form_submit_button("Add Rate Change")
+        them_lai_suat = st.form_submit_button("Thêm thay đổi lãi suất")
 
-        if add_rate:
+        if them_lai_suat:
 
-            end = add_months(start, duration)
-
-            if not start <= rate_date < end:
-
-                st.error("Rate change is outside the simulation period.")
+            if not ngay_gui <= ngay_ap_dung < ngay_ket_thuc:
+                st.error("Ngày áp dụng nằm ngoài thời gian mô phỏng.")
 
             else:
-
-                st.session_state.rate_changes.append({
-                    "date": rate_date,
-                    "rate": new_rate
+                st.session_state.thay_doi_lai_suat.append({
+                    "ngay": ngay_ap_dung,
+                    "lai_suat": lai_suat_moi
                 })
 
-                st.success("Interest rate change added.")
+                st.session_state.ket_qua_khong_ky_han = None
+                st.success("Đã thêm thay đổi lãi suất.")
 
-    if st.session_state.rate_changes:
+    if st.session_state.thay_doi_lai_suat:
 
-        html_table(
-            ["Effective Date", "New Rate"],
-            [
-                [
-                    x["date"].strftime("%d/%m/%Y"),
-                    f"{x['rate']:.2f}%"
-                ]
-                for x in st.session_state.rate_changes
-            ]
-        )
+        bang_thay_doi = []
 
-        if st.button("Clear Rate Changes"):
-            st.session_state.rate_changes = []
+        for item in sorted(
+            st.session_state.thay_doi_lai_suat,
+            key=lambda x: x["ngay"]
+        ):
+            bang_thay_doi.append({
+                "Ngày hiệu lực": item["ngay"].strftime("%d/%m/%Y"),
+                "Lãi suất mới": f'{item["lai_suat"]:.2f}%'
+            })
+
+        bang_du_lieu(bang_thay_doi)
+
+        if st.button("Xóa toàn bộ thay đổi lãi suất"):
+            st.session_state.thay_doi_lai_suat = []
+            st.session_state.ket_qua_khong_ky_han = None
             st.rerun()
 
     st.divider()
 
     if st.button(
-        "Calculate Non-term Savings",
+        "Tính toán tiền gửi không kỳ hạn",
         type="primary",
         use_container_width=True
     ):
 
-        end = add_months(start, duration)
-
-        valid_tx = all(
-            start <= x["date"] < end
-            for x in st.session_state.transactions
-        )
-
-        valid_rates = all(
-            start <= x["date"] < end
-            for x in st.session_state.rate_changes
-        )
-
-        if not valid_tx or not valid_rates:
-
-            st.error("Please verify transaction and rate change dates.")
-
-        else:
-
-            try:
-
-                st.session_state.flex_result = flexible_calculation(
-                    principal,
-                    rate / 100,
-                    start,
-                    duration,
-                    st.session_state.transactions,
-                    st.session_state.rate_changes
-                )
-
-            except ValueError as error:
-
-                st.session_state.flex_result = None
-                st.error(str(error))
-
-    result = st.session_state.flex_result
-
-    if result:
-
-        st.divider()
-
-        st.subheader("Non-term Results")
-
-        a, b, c = st.columns(3)
-
-        with a:
-            stat_card("INITIAL PRINCIPAL", money(result["principal"]))
-
-        with b:
-            stat_card("INTEREST EARNED", money(result["interest"]), True)
-
-        with c:
-            stat_card("ENDING BALANCE", money(result["balance"]))
-
-        st.success(
-            "Simulation completed: "
-            + result["end"].strftime("%d/%m/%Y")
-        )
-
-        st.subheader("Daily Balance Growth")
-
-        svg_chart(
-            [
-                {
-                    "name": "Balance",
-                    "values": result["chart_values"],
-                    "color": "#087F68"
-                }
-            ],
-            "Non-term Savings Growth",
-            result["chart_labels"]
-        )
-
-        st.subheader("Monthly Interest Summary")
-
-        html_table(
-            [
-                "Month",
-                "Deposits",
-                "Withdrawals",
-                "Interest",
-                "Credited",
-                "Closing Balance"
-            ],
-            result["monthly_rows"]
-        )
-
-        with st.expander("View Daily Ledger"):
-
-            html_table(
-                [
-                    "Date",
-                    "Opening",
-                    "Deposits",
-                    "Withdrawals",
-                    "Interest",
-                    "Credited",
-                    "Closing",
-                    "Rate"
-                ],
-                result["daily_rows"]
+        try:
+            st.session_state.ket_qua_khong_ky_han = tinh_khong_ky_han(
+                tien_goc,
+                lai_suat,
+                ngay_gui,
+                int(so_thang),
+                st.session_state.giao_dich,
+                st.session_state.thay_doi_lai_suat
             )
 
+            st.success("Đã hoàn thành tính toán.")
 
-# =========================================================
-# 8. COMPARISON
-# =========================================================
+        except ValueError as loi:
+            st.session_state.ket_qua_khong_ky_han = None
+            st.error(str(loi))
 
-elif page == "Comparison":
+    ket_qua = st.session_state.ket_qua_khong_ky_han
 
-    st.title("Savings Comparison")
+    if ket_qua:
 
-    st.caption("Compare fixed-term and non-term savings.")
+        st.subheader("Kết quả tiết kiệm")
+
+        the_chi_so([
+            ("TIỀN GỐC BAN ĐẦU", dinh_dang_tien(ket_qua["tien_goc"])),
+            ("TỔNG TIỀN LÃI", dinh_dang_tien(ket_qua["tong_lai"])),
+            ("SỐ DƯ CUỐI KỲ", dinh_dang_tien(ket_qua["so_du"]))
+        ])
+
+        st.subheader("Biểu đồ biến động số dư")
+
+        st.line_chart({
+            "Số dư tài khoản": ket_qua["bieu_do"]
+        })
+
+        st.subheader("Bảng tổng hợp lãi theo tháng")
+
+        bang_du_lieu(ket_qua["lich_thang"])
+
+        with st.expander("Xem chi tiết từng ngày"):
+            bang_du_lieu(ket_qua["lich_ngay"])
+
+
+# ============================================================
+# 11. SO SÁNH TIẾT KIỆM
+# ============================================================
+
+elif trang == "So sánh tiết kiệm":
+
+    st.title("So sánh tiết kiệm")
+    st.caption("So sánh lợi nhuận giữa các phương án gửi tiền.")
 
     a, b = st.columns(2)
 
     with a:
 
-        principal = st.number_input(
-            "Investment Amount",
-            min_value=1000.0,
-            value=100_000_000.0,
-            step=1_000_000.0
+        tien_goc = nhap_tien(
+            "Số tiền đầu tư (VND)",
+            100_000_000,
+            "so_sanh_tien_goc"
         )
 
-        months = st.selectbox(
-            "Duration",
+        so_thang = st.selectbox(
+            "Thời gian gửi",
             [3, 6, 9, 12, 18, 24, 36],
             index=3,
-            format_func=lambda x: f"{x} months"
+            format_func=lambda x: f"{x} tháng"
         )
 
     with b:
 
-        fixed_rate = st.number_input(
-            "Fixed-term Rate (%)",
-            value=5.5,
+        lai_co_ky_han = st.number_input(
+            "Lãi suất có kỳ hạn (%/năm)",
             min_value=0.0,
-            max_value=100.0
+            max_value=100.0,
+            value=5.5
         )
 
-        flex_rate = st.number_input(
-            "Non-term Rate (%)",
-            value=0.5,
+        lai_khong_ky_han = st.number_input(
+            "Lãi suất không kỳ hạn (%/năm)",
             min_value=0.0,
-            max_value=100.0
+            max_value=100.0,
+            value=0.5
         )
 
-    if st.button("Compare Savings Products", type="primary"):
+    if st.button("So sánh hai sản phẩm", type="primary"):
 
-        fixed = fixed_calculation(
-            principal,
-            fixed_rate / 100,
-            date.today(),
-            months,
-            "At maturity",
-            12
+        ngay_hien_tai = date.today()
+
+        ket_qua_co_ky_han = tinh_co_ky_han(
+            tien_goc,
+            lai_co_ky_han,
+            ngay_hien_tai,
+            so_thang,
+            "Nhận lãi cuối kỳ",
+            "Hàng tháng"
         )
 
-        flexible = flexible_calculation(
-            principal,
-            flex_rate / 100,
-            date.today(),
-            months,
+        ket_qua_khong_ky_han = tinh_khong_ky_han(
+            tien_goc,
+            lai_khong_ky_han,
+            ngay_hien_tai,
+            so_thang,
             [],
             []
         )
 
-        st.session_state.comparison = {
-            "fixed": fixed,
-            "flex": flexible
+        st.session_state.ket_qua_so_sanh = {
+            "co_ky_han": ket_qua_co_ky_han,
+            "khong_ky_han": ket_qua_khong_ky_han
         }
 
-    result = st.session_state.get("comparison")
+    so_sanh = st.session_state.ket_qua_so_sanh
 
-    if result:
+    if so_sanh:
 
-        fixed = result["fixed"]
-        flex = result["flex"]
+        co_ky_han = so_sanh["co_ky_han"]
+        khong_ky_han = so_sanh["khong_ky_han"]
 
-        html_table(
-            ["Product", "Principal", "Interest", "Ending Balance"],
-            [
-                [
-                    "Fixed-term",
-                    money(principal),
-                    money(fixed["interest"]),
-                    money(fixed["total"])
-                ],
-                [
-                    "Non-term",
-                    money(principal),
-                    money(flex["interest"]),
-                    money(flex["balance"])
-                ]
-            ]
+        bang_so_sanh = [
+            {
+                "Sản phẩm": "Tiết kiệm có kỳ hạn",
+                "Tiền gốc": dinh_dang_tien(tien_goc),
+                "Tiền lãi": dinh_dang_tien(co_ky_han["tong_lai"]),
+                "Tổng giá trị": dinh_dang_tien(co_ky_han["tong_nhan"])
+            },
+            {
+                "Sản phẩm": "Tiết kiệm không kỳ hạn",
+                "Tiền gốc": dinh_dang_tien(tien_goc),
+                "Tiền lãi": dinh_dang_tien(khong_ky_han["tong_lai"]),
+                "Tổng giá trị": dinh_dang_tien(khong_ky_han["so_du"])
+            }
+        ]
+
+        bang_du_lieu(bang_so_sanh)
+
+        chenh_lech = (
+            co_ky_han["tong_nhan"]
+            - khong_ky_han["so_du"]
         )
 
-        difference = fixed["total"] - flex["balance"]
-
-        if difference > 0:
-
+        if chenh_lech > 0:
             st.success(
-                "Fixed-term earns "
-                + money(difference)
-                + " more in this scenario."
+                "Trong kịch bản này, gửi có kỳ hạn có giá trị cao hơn "
+                + dinh_dang_tien(chenh_lech)
+                + "."
             )
 
-        elif difference < 0:
-
+        elif chenh_lech < 0:
             st.info(
-                "Non-term earns "
-                + money(abs(difference))
-                + " more in this scenario."
+                "Trong kịch bản này, gửi không kỳ hạn có giá trị cao hơn "
+                + dinh_dang_tien(abs(chenh_lech))
+                + "."
             )
 
         else:
-
-            st.info("Both products have equal returns.")
+            st.info("Hai phương án có giá trị tương đương.")
 
     st.divider()
+    st.subheader("So sánh lãi đơn và lãi kép")
 
-    st.subheader("Simple vs Compound Interest")
+    a, b = st.columns(2)
 
-    p = st.number_input(
-        "Principal",
-        min_value=1000.0,
-        value=100_000_000.0,
-        key="cp"
-    )
-
-    r = st.number_input(
-        "Annual Rate (%)",
-        min_value=0.0,
-        max_value=100.0,
-        value=6.0,
-        key="cr"
-    )
-
-    t = st.number_input(
-        "Duration (Years)",
-        min_value=0.1,
-        value=5.0,
-        key="ct"
-    )
-
-    n = st.selectbox(
-        "Compounding Frequency",
-        [12, 4, 2, 1]
-    )
-
-    simple = p * (1 + r / 100 * t)
-
-    compound = p * (
-        1 + (r / 100) / n
-    ) ** (n * t)
-
-    a, b, c = st.columns(3)
-
-    a.metric("Simple Interest", money(simple - p))
-    b.metric("Compound Interest", money(compound - p))
-    c.metric("Difference", money(compound - simple))
-
-    values_simple = []
-    values_compound = []
-    labels = []
-
-    for month in range(int(t * 12) + 1):
-
-        years = month / 12
-
-        values_simple.append(
-            p * (1 + r / 100 * years)
+    with a:
+        tien_dau_tu = nhap_tien(
+            "Số tiền gốc (VND)",
+            100_000_000,
+            "so_sanh_lai_don_goc"
         )
 
-        values_compound.append(
-            p * (1 + r / 100 / n) ** (n * years)
+        lai_nam = st.number_input(
+            "Lãi suất năm (%)",
+            min_value=0.0,
+            max_value=100.0,
+            value=6.0
         )
 
-        labels.append(str(month))
+    with b:
 
-    svg_chart(
-        [
-            {
-                "name": "Simple",
-                "values": values_simple,
-                "color": "#142B49"
-            },
-            {
-                "name": "Compound",
-                "values": values_compound,
-                "color": "#087F68"
-            }
-        ],
-        "Simple vs Compound Growth",
-        labels
-    )
+        so_nam = st.number_input(
+            "Thời gian đầu tư (năm)",
+            min_value=0.1,
+            max_value=100.0,
+            value=5.0
+        )
+
+        tan_suat = st.selectbox(
+            "Tần suất nhập lãi",
+            [12, 4, 2, 1],
+            format_func=lambda x: {
+                12: "Hàng tháng",
+                4: "Hàng quý",
+                2: "6 tháng một lần",
+                1: "Hàng năm"
+            }[x]
+        )
+
+    lai_don = tien_dau_tu * lai_nam / 100 * so_nam
+
+    tong_lai_kep = tien_dau_tu * (
+        (1 + lai_nam / 100 / tan_suat)
+        ** (tan_suat * so_nam)
+    ) - tien_dau_tu
+
+    the_chi_so([
+        ("TIỀN LÃI ĐƠN", dinh_dang_tien(lai_don)),
+        ("TIỀN LÃI KÉP", dinh_dang_tien(tong_lai_kep)),
+        ("CHÊNH LỆCH", dinh_dang_tien(tong_lai_kep - lai_don))
+    ])
 
 
-# =========================================================
-# 9. SAVINGS GOAL
-# =========================================================
+# ============================================================
+# 12. MỤC TIÊU TIẾT KIỆM
+# ============================================================
 
-elif page == "Savings Goal":
+elif trang == "Mục tiêu tiết kiệm":
 
-    st.title("Savings Goal")
-
-    st.caption("Plan your future financial target.")
+    st.title("Mục tiêu tiết kiệm")
+    st.caption("Lập kế hoạch tích lũy và theo dõi tiến độ đạt mục tiêu.")
 
     a, b = st.columns(2)
 
     with a:
 
-        target = st.number_input(
-            "Target Savings",
-            min_value=1000.0,
-            value=200_000_000.0,
-            step=1_000_000.0
+        muc_tieu = nhap_tien(
+            "Số tiền mục tiêu (VND)",
+            200_000_000,
+            "muc_tieu_tien"
         )
 
-        current = st.number_input(
-            "Current Savings",
-            min_value=0.0,
-            value=50_000_000.0,
-            step=1_000_000.0
+        hien_tai = nhap_tien(
+            "Số tiền đang có (VND)",
+            50_000_000,
+            "muc_tieu_hien_tai"
         )
 
     with b:
 
-        monthly = st.number_input(
-            "Monthly Contribution",
-            min_value=0.0,
-            value=5_000_000.0,
-            step=500_000.0
+        gui_hang_thang = nhap_tien(
+            "Số tiền dự định tiết kiệm mỗi tháng (VND)",
+            5_000_000,
+            "muc_tieu_gui_hang_thang"
         )
 
-        annual = st.number_input(
-            "Expected Annual Return (%)",
+        lai_suat = st.number_input(
+            "Lợi suất kỳ vọng (%/năm)",
             min_value=0.0,
             max_value=100.0,
-            value=5.0
+            value=5.0,
+            step=0.1
         )
 
-    balance = current
-    month = 0
+    if st.button("Tính kế hoạch tiết kiệm", type="primary"):
 
-    monthly_rate = annual / 100 / 12
-
-    values = [balance]
-    labels = ["0"]
-
-    while balance < target and month < 1200:
-
-        balance = balance * (1 + monthly_rate) + monthly
-
-        month += 1
-
-        values.append(balance)
-        labels.append(str(month))
-
-        if monthly == 0 and monthly_rate == 0:
-            break
-
-    st.divider()
-
-    if current >= target:
-
-        st.success("Your target has already been reached.")
-
-    elif balance >= target:
-
-        a, b = st.columns(2)
-
-        a.metric("Estimated Duration", f"{month} months")
-        b.metric("Projected Savings", money(balance))
-
-        progress = min(current / target, 1.0)
-
-        st.progress(progress)
-
-    else:
-
-        st.warning("The target cannot be reached with these assumptions.")
-
-    svg_chart(
-        [
-            {
-                "name": "Savings",
-                "values": values,
-                "color": "#087F68"
-            }
-        ],
-        "Savings Goal Projection",
-        labels
-    )
-
-
-# =========================================================
-# 10. REPORTS
-# =========================================================
-
-elif page == "Reports":
-
-    st.title("Financial Reports")
-
-    fixed = st.session_state.fixed_result
-    flex = st.session_state.flex_result
-
-    rows = []
-
-    if fixed:
-
-        rows.append([
-            "Fixed-term",
-            money(fixed["principal"]),
-            money(fixed["interest"]),
-            money(fixed["total"])
-        ])
-
-    if flex:
-
-        rows.append([
-            "Non-term",
-            money(flex["principal"]),
-            money(flex["interest"]),
-            money(flex["balance"])
-        ])
-
-    if rows:
-
-        html_table(
-            ["Product", "Principal", "Interest", "Total"],
-            rows
+        st.session_state.ket_qua_muc_tieu = tinh_muc_tieu(
+            muc_tieu,
+            hien_tai,
+            gui_hang_thang,
+            lai_suat
         )
 
-        csv_rows = [
-            "Product,Principal,Interest,Total"
-        ]
+    ket_qua = st.session_state.ket_qua_muc_tieu
 
-        if fixed:
+    if ket_qua:
 
-            csv_rows.append(
-                "Fixed-term,"
-                f"{fixed['principal']},"
-                f"{fixed['interest']},"
-                f"{fixed['total']}"
+        st.divider()
+
+        if hien_tai >= muc_tieu:
+            st.success("Bạn đã đạt mục tiêu tiết kiệm!")
+
+        elif ket_qua["dat_muc_tieu"]:
+            st.success(
+                f"Dự kiến đạt mục tiêu sau {ket_qua['so_thang']} tháng."
             )
 
-        if flex:
-
-            csv_rows.append(
-                "Non-term,"
-                f"{flex['principal']},"
-                f"{flex['interest']},"
-                f"{flex['balance']}"
+        else:
+            st.warning(
+                "Chưa đạt mục tiêu trong giới hạn mô phỏng 100 năm. "
+                "Bạn có thể tăng số tiền tiết kiệm hàng tháng."
             )
 
-        csv_content = "\n".join(csv_rows)
+        the_chi_so([
+            ("MỤC TIÊU", dinh_dang_tien(muc_tieu)),
+            ("SỐ DƯ DỰ KIẾN", dinh_dang_tien(ket_qua["so_du"])),
+            ("THỜI GIAN DỰ KIẾN", f'{ket_qua["so_thang"]} tháng')
+        ])
 
-        st.download_button(
-            "Download Report CSV",
-            data=csv_content,
-            file_name="savora_report.csv",
-            mime="text/csv"
+        tien_do = min(hien_tai / muc_tieu, 1.0) if muc_tieu > 0 else 0
+
+        st.write("Tiến độ hiện tại")
+        st.progress(tien_do)
+
+        st.line_chart({
+            "Dự kiến tích lũy": ket_qua["bieu_do"]
+        })
+
+        st.subheader("Kế hoạch tiết kiệm từng tháng")
+        bang_du_lieu(ket_qua["lich"])
+
+
+# ============================================================
+# 13. BÁO CÁO TÀI CHÍNH
+# ============================================================
+
+elif trang == "Báo cáo tài chính":
+
+    st.title("Báo cáo tài chính")
+    st.caption("Tổng hợp các khoản tiết kiệm và lịch sử giao dịch.")
+
+    co_ky_han = st.session_state.ket_qua_co_ky_han
+    khong_ky_han = st.session_state.ket_qua_khong_ky_han
+
+    bao_cao = []
+
+    if co_ky_han:
+
+        bao_cao.append({
+            "Sản phẩm": "Tiết kiệm có kỳ hạn",
+            "Tiền gốc": round(co_ky_han["tien_goc"]),
+            "Tiền lãi": round(co_ky_han["tong_lai"]),
+            "Tổng giá trị": round(co_ky_han["tong_nhan"]),
+            "Ngày bắt đầu": co_ky_han["ngay_bat_dau"].isoformat(),
+            "Ngày kết thúc": co_ky_han["ngay_dao_han"].isoformat()
+        })
+
+    if khong_ky_han:
+
+        bao_cao.append({
+            "Sản phẩm": "Tiết kiệm không kỳ hạn",
+            "Tiền gốc": round(khong_ky_han["tien_goc"]),
+            "Tiền lãi": round(khong_ky_han["tong_lai"]),
+            "Tổng giá trị": round(khong_ky_han["so_du"]),
+            "Ngày bắt đầu": khong_ky_han["ngay_bat_dau"].isoformat(),
+            "Ngày kết thúc": (
+                khong_ky_han["ngay_ket_thuc"] - timedelta(days=1)
+            ).isoformat()
+        })
+
+    if bao_cao:
+
+        bang_du_lieu(bao_cao)
+
+        tai_csv(
+            "Tải báo cáo tiết kiệm CSV",
+            bao_cao,
+            "savora_bao_cao_tiet_kiem.csv"
         )
 
     else:
-
-        st.info("Run a savings simulation to generate reports.")
+        st.info("Chưa có kết quả mô phỏng để tạo báo cáo.")
 
     st.divider()
+    st.subheader("Lịch sử giao dịch")
 
-    st.subheader("Transaction History")
+    if st.session_state.giao_dich:
 
-    if st.session_state.transactions:
+        danh_sach = []
 
-        html_table(
-            ["Date", "Type", "Amount"],
-            [
-                [
-                    x["date"].strftime("%d/%m/%Y"),
-                    x["type"],
-                    money(x["amount"])
-                ]
-                for x in st.session_state.transactions
-            ]
+        for gd in sorted(
+            st.session_state.giao_dich,
+            key=lambda x: x["ngay"],
+            reverse=True
+        ):
+            danh_sach.append({
+                "Ngày": gd["ngay"].strftime("%d/%m/%Y"),
+                "Loại giao dịch": gd["loai"],
+                "Số tiền": round(gd["so_tien"])
+            })
+
+        bang_du_lieu(danh_sach)
+
+        tai_csv(
+            "Tải lịch sử giao dịch",
+            danh_sach,
+            "savora_lich_su_giao_dich.csv"
         )
 
     else:
+        st.caption("Chưa có giao dịch nào.")
 
-        st.caption("No transaction history.")
+    st.divider()
+    st.subheader("Lịch sử thay đổi lãi suất")
 
-    st.subheader("Interest Rate History")
+    if st.session_state.thay_doi_lai_suat:
 
-    if st.session_state.rate_changes:
+        danh_sach_lai = []
 
-        html_table(
-            ["Effective Date", "Interest Rate"],
-            [
-                [
-                    x["date"].strftime("%d/%m/%Y"),
-                    f"{x['rate']:.2f}%"
-                ]
-                for x in st.session_state.rate_changes
-            ]
+        for item in sorted(
+            st.session_state.thay_doi_lai_suat,
+            key=lambda x: x["ngay"]
+        ):
+            danh_sach_lai.append({
+                "Ngày hiệu lực": item["ngay"].strftime("%d/%m/%Y"),
+                "Lãi suất mới": item["lai_suat"]
+            })
+
+        bang_du_lieu(danh_sach_lai)
+
+        tai_csv(
+            "Tải lịch sử lãi suất",
+            danh_sach_lai,
+            "savora_lich_su_lai_suat.csv"
         )
 
     else:
+        st.caption("Chưa có thay đổi lãi suất.")
 
-        st.caption("No rate change history.")
 
-
-# =========================================================
-# 11. FOOTER
-# =========================================================
+# ============================================================
+# 14. CHÂN TRANG
+# ============================================================
 
 st.divider()
 
-st.markdown(
-    """
-    <div style="
-        text-align:center;
-        color:#58677C;
-        padding:15px;
-        font-size:13px;
-    ">
-        <b style="color:#142B49;">SAVORA.</b>
-        Digital Savings Platform
-        <br>
-        Version 2.2 | Streamlit Only
-        <br><br>
-        Educational financial simulation.
-        Not a real banking service.
-    </div>
-    """,
-    unsafe_allow_html=True
-)
-
 st.markdown("""
-<style>
-/* MAIN BACKGROUND */
-.stApp {
-    background-color: #F1F5F9 !important;
-    color: #172B4D !important;
-}
-
-/* ALL TEXT */
-.stApp p,
-.stApp label,
-.stApp span,
-.stApp div,
-.stApp li {
-    color: #172B4D;
-}
-
-/* SIDEBAR */
-[data-testid="stSidebar"] {
-    background-color: #102A43 !important;
-}
-
-[data-testid="stSidebar"] * {
-    color: #FFFFFF !important;
-}
-
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
-    color: #D9E5F0 !important;
-}
-
-/* HEADINGS */
-h1, h2, h3, h4 {
-    color: #102A43 !important;
-    font-weight: 750 !important;
-}
-
-/* METRIC CARDS */
-[data-testid="stMetric"] {
-    background: #FFFFFF !important;
-    border: 1px solid #D6E0EA !important;
-    border-radius: 14px !important;
-    padding: 18px !important;
-}
-
-[data-testid="stMetricLabel"] {
-    color: #52657A !important;
-}
-
-[data-testid="stMetricValue"] {
-    color: #102A43 !important;
-    font-weight: 750 !important;
-}
-
-/* CUSTOM PANELS */
-.panel {
-    background: #FFFFFF !important;
-    border: 1px solid #D6E0EA !important;
-    border-radius: 16px !important;
-    padding: 20px !important;
-    color: #172B4D !important;
-}
-
-/* INPUTS */
-.stTextInput input,
-.stNumberInput input,
-.stDateInput input,
-.stSelectbox div[data-baseweb="select"] {
-    background-color: #FFFFFF !important;
-    color: #172B4D !important;
-    border: 1px solid #A9B9CA !important;
-    border-radius: 9px !important;
-}
-
-/* BUTTONS */
-.stButton button,
-.stDownloadButton button {
-    background-color: #087F6A !important;
-    color: #FFFFFF !important;
-    border: none !important;
-    border-radius: 9px !important;
-    font-weight: 700 !important;
-}
-
-.stButton button:hover,
-.stDownloadButton button:hover {
-    background-color: #066653 !important;
-    color: #FFFFFF !important;
-}
-
-/* TABLES */
-[data-testid="stTable"],
-[data-testid="stDataFrame"] {
-    background-color: #FFFFFF !important;
-}
-
-[data-testid="stTable"] th {
-    background-color: #102A43 !important;
-    color: #FFFFFF !important;
-}
-
-[data-testid="stTable"] td {
-    color: #172B4D !important;
-}
-
-/* LINKS */
-a {
-    color: #087F6A !important;
-}
-
-/* DIVIDERS */
-hr {
-    border-color: #D6E0EA !important;
-}
-
-/* ALERTS */
-[data-testid="stAlert"] {
-    border-radius: 12px !important;
-}
-</style>
+<div style="text-align:center;padding:16px;">
+    <div style="font-size:20px;font-weight:850;color:#102A43;">
+        💎 SAVORA
+    </div>
+    <div style="font-size:12px;color:#64748B;margin-top:5px;">
+        Nền tảng quản lý tiết kiệm kỹ thuật số
+    </div>
+    <div style="font-size:11px;color:#94A3B8;margin-top:8px;">
+        Phiên bản 4.0 | Mô phỏng tài chính phục vụ học tập
+    </div>
+    <div style="font-size:11px;color:#94A3B8;margin-top:4px;">
+        SAVORA không phải ngân hàng và không thực hiện giao dịch tiền thật.
+    </div>
+</div>
 """, unsafe_allow_html=True)

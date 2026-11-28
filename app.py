@@ -1,131 +1,232 @@
 
 import streamlit as st
-import pandas as pd
-import plotly.graph_objects as go
 from datetime import date, timedelta
 import calendar
-import math
+import html
 
-# ============================================================
-# SAVORA 2.0 | DIGITAL SAVINGS PLATFORM
-# Python + Streamlit + Pandas + Plotly
-# ============================================================
+# =========================================================
+# SAVORA 2.2
+# STREAMLIT ONLY - NO PANDAS - NO PLOTLY
+# =========================================================
 
 st.set_page_config(
     page_title="SAVORA | Digital Savings",
     page_icon="💎",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    layout="wide"
 )
 
-# ============================================================
-# 1. DESIGN SYSTEM
-# ============================================================
+# =========================================================
+# 1. THEME
+# =========================================================
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif;
+/* Main background */
+.stApp {
+    background: #F4F7FB !important;
+    color: #172B4D !important;
 }
 
-.stApp {
-    background: #F5F7FA;
+[data-testid="stAppViewContainer"] {
+    background: #F4F7FB !important;
 }
 
 .block-container {
-    max-width: 1450px;
+    max-width: 1400px;
     padding-top: 2rem;
-    padding-bottom: 3rem;
 }
 
+/* Text */
+h1, h2, h3, h4, p, label,
+.stMarkdown, .stCaption {
+    color: #172B4D !important;
+}
+
+[data-testid="stCaptionContainer"] p {
+    color: #58677C !important;
+}
+
+/* Sidebar */
 [data-testid="stSidebar"] {
-    background: #FFFFFF;
-    border-right: 1px solid #E8EDF3;
+    background: #FFFFFF !important;
+    border-right: 1px solid #DFE5ED;
 }
 
+[data-testid="stSidebar"] * {
+    color: #172B4D !important;
+}
+
+/* Input fields */
+.stTextInput input,
+.stNumberInput input,
+.stDateInput input,
+[data-baseweb="select"] > div {
+    background: #FFFFFF !important;
+    color: #172B4D !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 8px !important;
+}
+
+/* Dropdown */
+[data-baseweb="menu"],
+[data-baseweb="popover"] {
+    background: #FFFFFF !important;
+}
+
+[data-baseweb="menu"] * {
+    color: #172B4D !important;
+}
+
+/* Metrics */
 [data-testid="stMetric"] {
-    background: #FFFFFF;
-    padding: 20px;
-    border-radius: 14px;
-    border: 1px solid #E8EDF3;
-    box-shadow: 0 2px 8px rgba(16,29,50,0.03);
+    background: #FFFFFF !important;
+    border: 1px solid #DFE5ED;
+    border-radius: 13px;
+    padding: 18px;
 }
 
-[data-testid="stMetricLabel"] {
-    color: #64748B;
-    font-size: 13px;
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] p {
+    color: #58677C !important;
 }
 
 [data-testid="stMetricValue"] {
-    color: #101D32;
-    font-weight: 700;
+    color: #142B49 !important;
 }
 
-div.stButton > button {
-    border-radius: 9px;
-    font-weight: 600;
-    min-height: 42px;
+/* Buttons */
+.stButton button,
+.stDownloadButton button {
+    background: #142B49 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #142B49 !important;
+    border-radius: 9px !important;
+    font-weight: 600 !important;
 }
 
-h1, h2, h3 {
-    color: #101D32;
-    font-weight: 700;
+.stButton button p,
+.stDownloadButton button p {
+    color: #FFFFFF !important;
 }
 
-div[data-testid="stExpander"] {
-    background: white;
-    border-radius: 12px;
-    border: 1px solid #E8EDF3;
+.stButton button:hover {
+    background: #087F68 !important;
+    border-color: #087F68 !important;
 }
 
+/* Radio and checkbox */
+[data-testid="stRadio"] label,
+[data-testid="stCheckbox"] label {
+    color: #172B4D !important;
+}
+
+/* Alerts */
+[data-testid="stAlert"] {
+    border-radius: 10px;
+}
+
+/* Table */
+[data-testid="stTable"] {
+    background: #FFFFFF;
+}
+
+/* Divider */
+hr {
+    border-color: #DFE5ED !important;
+}
+
+/* Custom components */
 .savora-brand {
-    font-size: 27px;
+    font-size: 29px;
     font-weight: 800;
-    color: #101D32;
+    color: #142B49 !important;
     letter-spacing: 1px;
 }
 
-.savora-subtitle {
-    color: #64748B;
-    font-size: 12px;
+.savora-sub {
+    font-size: 10px;
+    color: #58677C !important;
     letter-spacing: 2px;
 }
 
 .hero {
-    background: linear-gradient(120deg, #101D32, #1D3557);
+    background: #142B49;
     padding: 28px;
-    border-radius: 18px;
-    color: white;
+    border-radius: 16px;
     margin-bottom: 22px;
 }
 
 .hero h2 {
-    color: white;
-    margin-bottom: 5px;
+    color: #FFFFFF !important;
+    font-size: 27px;
 }
 
 .hero p {
-    color: #CBD5E1;
+    color: #E2E8F0 !important;
 }
 
-.section-caption {
-    color: #64748B;
+.hero small {
+    color: #D5E1EF !important;
+}
+
+.stat-card {
+    background: #FFFFFF;
+    padding: 20px;
+    border: 1px solid #DFE5ED;
+    border-radius: 13px;
+    min-height: 112px;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: #58677C !important;
+}
+
+.stat-value {
+    font-size: 21px;
+    font-weight: 750;
+    color: #142B49 !important;
+    margin-top: 9px;
+    overflow-wrap: anywhere;
+}
+
+.stat-green {
+    color: #087F68 !important;
+}
+
+.panel {
+    background: #FFFFFF;
+    border: 1px solid #DFE5ED;
+    border-radius: 13px;
+    padding: 20px;
+    margin-bottom: 12px;
+}
+
+.panel-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #142B49 !important;
+}
+
+.panel-text {
     font-size: 13px;
+    color: #58677C !important;
+}
+
+.rate-number {
+    color: #087F68 !important;
+    font-weight: 700;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
 
-# ============================================================
-# 2. CONSTANTS AND SESSION STATE
-# ============================================================
+# =========================================================
+# 2. DATA
+# =========================================================
 
-CURRENCY = "VND"
-
-FIXED_RATE_TABLE = {
+FIXED_RATES = {
     1: 2.0,
     2: 2.5,
     3: 3.5,
@@ -149,330 +250,491 @@ if "fixed_result" not in st.session_state:
 if "flex_result" not in st.session_state:
     st.session_state.flex_result = None
 
-if "savings_goal" not in st.session_state:
-    st.session_state.savings_goal = 200_000_000
+if "goal_target" not in st.session_state:
+    st.session_state.goal_target = 200_000_000
 
 
-# ============================================================
+# =========================================================
 # 3. HELPER FUNCTIONS
-# ============================================================
+# =========================================================
 
 def money(value):
     return f"{value:,.0f} VND"
 
 
-def add_months(original_date, months):
-    """Add calendar months while preserving valid calendar dates."""
-    month_index = original_date.month - 1 + months
-    year = original_date.year + month_index // 12
-    month = month_index % 12 + 1
-
+def add_months(d, months):
+    index = d.month - 1 + months
+    year = d.year + index // 12
+    month = index % 12 + 1
     day = min(
-        original_date.day,
+        d.day,
         calendar.monthrange(year, month)[1]
     )
-
     return date(year, month, day)
 
 
-def make_chart(data, x, series, title, y_title="Amount (VND)"):
-    fig = go.Figure()
-
-    colors = ["#1D3557", "#16A085", "#E6A23C"]
-
-    for i, (column, label) in enumerate(series):
-        fig.add_trace(
-            go.Scatter(
-                x=data[x],
-                y=data[column],
-                mode="lines+markers",
-                name=label,
-                line=dict(
-                    color=colors[i % len(colors)],
-                    width=3
-                ),
-                marker=dict(size=5)
-            )
-        )
-
-    fig.update_layout(
-        title=title,
-        xaxis_title=x,
-        yaxis_title=y_title,
-        template="plotly_white",
-        height=390,
-        hovermode="x unified",
-        margin=dict(l=20, r=20, t=60, b=20),
-        legend=dict(
-            orientation="h",
-            y=1.12
-        )
+def stat_card(label, value, green=False):
+    color_class = "stat-green" if green else ""
+    st.markdown(
+        f"""
+        <div class="stat-card">
+            <div class="stat-label">{html.escape(str(label))}</div>
+            <div class="stat-value {color_class}">
+                {html.escape(str(value))}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
-    fig.update_yaxes(tickformat=",.0f")
 
-    return fig
+def html_table(headers, rows):
+    """Render a readable table without Pandas."""
+    header_html = "".join(
+        f"<th>{html.escape(str(h))}</th>"
+        for h in headers
+    )
+
+    body_html = ""
+
+    for row in rows:
+        cells = "".join(
+            f"<td>{html.escape(str(cell))}</td>"
+            for cell in row
+        )
+        body_html += f"<tr>{cells}</tr>"
+
+    st.markdown(
+        f"""
+        <div style="overflow-x:auto;background:#FFFFFF;
+                    border:1px solid #DFE5ED;border-radius:10px;">
+        <table style="width:100%;border-collapse:collapse;
+                      color:#172B4D;font-size:13px;">
+        <thead>
+        <tr style="background:#EDF2F7;color:#142B49;">
+        {header_html}
+        </tr>
+        </thead>
+        <tbody>{body_html}</tbody>
+        </table>
+        </div>
+        <style>
+        table th, table td {{
+            padding:12px;
+            text-align:left;
+            border-bottom:1px solid #E5EAF0;
+            color:#172B4D;
+            white-space:nowrap;
+        }}
+        table th {{
+            font-weight:700;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
 
 
-def calculate_fixed(
-    principal,
-    annual_rate,
-    start_date,
-    months,
-    payout_method,
-    frequency=12
-):
+def svg_chart(series, title, labels=None):
     """
-    Fixed-term savings calculation.
-
-    At maturity:
-        Simple interest, paid at maturity.
-
-    Monthly payout:
-        Simple interest paid periodically.
-
-    Reinvest:
-        Interest is capitalized at each selected period.
-
-    This is an illustrative model using actual calendar days / 365.
+    Draw a responsive SVG line chart.
+    series = list of dictionaries:
+      {"name": ..., "values": [...], "color": ...}
     """
 
-    maturity_date = add_months(start_date, months)
+    if not series:
+        st.info("No chart data available.")
+        return
 
-    interval_months = 12 // frequency
+    all_values = [
+        v
+        for item in series
+        for v in item["values"]
+    ]
 
-    rows = []
-    current_date = start_date
-    balance = principal
-    total_interest = 0
-    total_paid_out = 0
-    period = 0
+    if not all_values:
+        st.info("No chart data available.")
+        return
 
-    while current_date < maturity_date:
+    width = 900
+    height = 340
+    left = 90
+    right = 30
+    top = 35
+    bottom = 55
 
-        next_date = min(
-            add_months(current_date, interval_months),
-            maturity_date
+    plot_width = width - left - right
+    plot_height = height - top - bottom
+
+    minimum = min(all_values)
+    maximum = max(all_values)
+
+    if maximum == minimum:
+        maximum += 1
+
+    padding = (maximum - minimum) * 0.12
+    minimum -= padding
+    maximum += padding
+
+    def x_position(index, count):
+        if count <= 1:
+            return left
+        return left + index * plot_width / (count - 1)
+
+    def y_position(value):
+        return (
+            top
+            + (maximum - value)
+            / (maximum - minimum)
+            * plot_height
         )
 
-        days = (next_date - current_date).days
+    svg = [
+        f'<svg viewBox="0 0 {width} {height}" '
+        f'width="100%" xmlns="http://www.w3.org/2000/svg">'
+    ]
 
-        if payout_method == "Reinvest interest":
-            interest = (
-                balance
-                * ((1 + annual_rate / frequency) ** (
-                    days / (365 / frequency)
-                ) - 1)
+    # Grid lines and labels
+
+    for i in range(5):
+
+        y = top + i * plot_height / 4
+        value = maximum - i * (maximum - minimum) / 4
+
+        svg.append(
+            f'<line x1="{left}" y1="{y}" '
+            f'x2="{width-right}" y2="{y}" '
+            'stroke="#E5EAF0" stroke-width="1"/>'
+        )
+
+        svg.append(
+            f'<text x="{left-10}" y="{y+4}" '
+            'font-size="11" text-anchor="end" fill="#58677C">'
+            f'{value/1000000:,.1f}M</text>'
+        )
+
+    # Series
+
+    for item in series:
+
+        values = item["values"]
+        points = []
+
+        for i, value in enumerate(values):
+            x = x_position(i, len(values))
+            y = y_position(value)
+            points.append(f"{x},{y}")
+
+        svg.append(
+            f'<polyline points="{" ".join(points)}" '
+            f'fill="none" stroke="{item["color"]}" '
+            'stroke-width="3" stroke-linecap="round" '
+            'stroke-linejoin="round"/>'
+        )
+
+        for i, value in enumerate(values):
+
+            x = x_position(i, len(values))
+            y = y_position(value)
+
+            svg.append(
+                f'<circle cx="{x}" cy="{y}" r="4" '
+                f'fill="{item["color"]}"/>'
             )
-        else:
-            interest = principal * annual_rate * days / 365
 
-        opening_balance = balance
+    # X-axis labels
 
-        if payout_method == "Reinvest interest":
+    if labels:
+
+        count = len(labels)
+
+        step = max(1, math.ceil(count / 7))
+
+        for i in range(0, count, step):
+
+            x = x_position(i, count)
+
+            svg.append(
+                f'<text x="{x}" y="{height-20}" '
+                'font-size="11" text-anchor="middle" '
+                'fill="#58677C">'
+                f'{html.escape(str(labels[i]))}</text>'
+            )
+
+        if count > 1 and (count - 1) % step != 0:
+
+            x = x_position(count - 1, count)
+
+            svg.append(
+                f'<text x="{x}" y="{height-20}" '
+                'font-size="11" text-anchor="middle" '
+                'fill="#58677C">'
+                f'{html.escape(str(labels[-1]))}</text>'
+            )
+
+    svg.append("</svg>")
+
+    st.markdown(
+        f"""
+        <div class="panel">
+            <div class="panel-title">{html.escape(title)}</div>
+            {''.join(svg)}
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+
+def fixed_calculation(
+    principal,
+    rate,
+    start,
+    months,
+    method,
+    frequency
+):
+
+    maturity = add_months(start, months)
+
+    interval = 12 // frequency
+
+    balance = principal
+    interest_total = 0
+    interest_paid = 0
+
+    rows = []
+    chart_values = [principal]
+    chart_labels = [start.strftime("%d/%m")]
+
+    current = start
+    period = 0
+
+    while current < maturity:
+
+        next_date = min(
+            add_months(current, interval),
+            maturity
+        )
+
+        days = (next_date - current).days
+
+        opening = balance
+
+        if method == "Reinvest interest":
+
+            interest = balance * (
+                (1 + rate / frequency)
+                ** (frequency * days / 365) - 1
+            )
+
             balance += interest
 
-        elif payout_method == "Monthly payout":
-            total_paid_out += interest
+        else:
 
-        total_interest += interest
+            interest = principal * rate * days / 365
+
+            if method == "Monthly payout":
+                interest_paid += interest
+
+        interest_total += interest
         period += 1
 
-        rows.append({
-            "Period": period,
-            "From": current_date,
-            "To": next_date,
-            "Days": days,
-            "Opening Balance": opening_balance,
-            "Interest Earned": interest,
-            "Interest Paid Out": (
-                interest if payout_method == "Monthly payout" else 0
-            ),
-            "Closing Balance": balance
-        })
+        rows.append([
+            period,
+            current.strftime("%d/%m/%Y"),
+            next_date.strftime("%d/%m/%Y"),
+            days,
+            money(opening),
+            money(interest),
+            money(interest if method == "Monthly payout" else 0),
+            money(balance)
+        ])
 
-        current_date = next_date
+        chart_values.append(balance)
+        chart_labels.append(next_date.strftime("%d/%m"))
 
-    if payout_method == "Reinvest interest":
+        current = next_date
+
+    if method == "Reinvest interest":
         maturity_amount = balance
         total_received = balance
 
-    elif payout_method == "Monthly payout":
+    elif method == "Monthly payout":
         maturity_amount = principal
-        total_received = principal + total_paid_out
+        total_received = principal + interest_paid
 
     else:
-        maturity_amount = principal + total_interest
+        maturity_amount = principal + interest_total
         total_received = maturity_amount
 
     return {
-        "maturity_date": maturity_date,
+        "principal": principal,
+        "rate": rate * 100,
+        "term": months,
+        "start": start,
+        "maturity": maturity,
+        "method": method,
+        "interest": interest_total,
+        "paid": interest_paid,
         "maturity_amount": maturity_amount,
-        "total_interest": total_interest,
-        "total_received": total_received,
-        "total_paid_out": total_paid_out,
-        "schedule": pd.DataFrame(rows)
+        "total": total_received,
+        "rows": rows,
+        "chart_values": chart_values,
+        "chart_labels": chart_labels
     }
 
 
-def calculate_early_withdrawal(
+def flexible_calculation(
     principal,
-    penalty_rate,
-    start_date,
-    withdrawal_date
-):
-    """Illustrative early-withdrawal calculation."""
-    days = (withdrawal_date - start_date).days
-
-    if days < 0:
-        raise ValueError("Withdrawal date cannot precede deposit date.")
-
-    interest = principal * penalty_rate * days / 365
-
-    return {
-        "days": days,
-        "interest": interest,
-        "total": principal + interest
-    }
-
-
-def calculate_flexible(
-    principal,
-    annual_rate,
-    start_date,
+    rate,
+    start,
     months,
     transactions,
     rate_changes
 ):
-    """
-    Non-term savings simulation.
 
-    - Daily interest accrual.
-    - Monthly interest capitalization.
-    - Deposits and withdrawals affect the daily balance.
-    - Rate changes apply from their effective date.
-    - Uses actual calendar days / 365.
+    end = add_months(start, months)
 
-    Transactions are assumed to occur at the beginning of the day.
-    """
+    tx_map = {}
 
-    end_date = add_months(start_date, months)
-
-    tx_by_date = {}
     for tx in transactions:
-        tx_by_date.setdefault(tx["Date"], []).append(tx)
+        tx_map.setdefault(tx["date"], []).append(tx)
 
-    rates_by_date = {}
+    rate_map = {}
+
     for change in rate_changes:
-        rates_by_date[change["Date"]] = change["Rate"] / 100
+        rate_map[change["date"]] = change["rate"] / 100
 
     balance = principal
-    current_rate = annual_rate
-
-    accrued_interest = 0
+    current_rate = rate
+    accrued = 0
     total_interest = 0
 
     daily_rows = []
-    monthly_data = {}
+    monthly_rows = []
 
-    current_date = start_date
+    chart_values = [principal]
+    chart_labels = [start.strftime("%d/%m")]
 
-    while current_date < end_date:
+    monthly = {}
 
-        if current_date in rates_by_date:
-            current_rate = rates_by_date[current_date]
+    current = start
 
-        opening_balance = balance
+    while current < end:
 
-        daily_deposits = 0
-        daily_withdrawals = 0
+        if current in rate_map:
+            current_rate = rate_map[current]
 
-        # Apply transactions at the beginning of the day.
-        for tx in tx_by_date.get(current_date, []):
+        opening = balance
+        deposits = 0
+        withdrawals = 0
 
-            amount = float(tx["Amount"])
+        for tx in tx_map.get(current, []):
 
-            if tx["Type"] == "Deposit":
+            amount = tx["amount"]
+
+            if tx["type"] == "Deposit":
+
                 balance += amount
-                daily_deposits += amount
+                deposits += amount
 
-            elif tx["Type"] == "Withdrawal":
+            else:
+
                 if amount > balance:
                     raise ValueError(
-                        f"Withdrawal on {current_date} exceeds "
-                        "the available balance."
+                        "Withdrawal exceeds balance on "
+                        + current.strftime("%d/%m/%Y")
                     )
 
                 balance -= amount
-                daily_withdrawals += amount
+                withdrawals += amount
 
-        interest_today = balance * current_rate / 365
+        interest = balance * current_rate / 365
 
-        accrued_interest += interest_today
-        total_interest += interest_today
+        accrued += interest
+        total_interest += interest
 
-        balance_before_credit = balance
-
-        # Capitalize interest at month-end or simulation end.
-        is_month_end = (
-            current_date.day == calendar.monthrange(
-                current_date.year,
-                current_date.month
+        month_end = (
+            current.day == calendar.monthrange(
+                current.year,
+                current.month
             )[1]
         )
 
-        is_final_day = current_date == end_date - timedelta(days=1)
+        final_day = current == end - timedelta(days=1)
 
-        credited_today = 0
+        credited = 0
 
-        if is_month_end or is_final_day:
-            credited_today = accrued_interest
-            balance += accrued_interest
-            accrued_interest = 0
+        if month_end or final_day:
 
-        month_key = current_date.strftime("%Y-%m")
+            credited = accrued
+            balance += accrued
+            accrued = 0
 
-        if month_key not in monthly_data:
-            monthly_data[month_key] = {
-                "Month": month_key,
-                "Deposits": 0,
-                "Withdrawals": 0,
-                "Interest Earned": 0,
-                "Interest Credited": 0,
-                "Closing Balance": balance
+        month_key = current.strftime("%Y-%m")
+
+        if month_key not in monthly:
+
+            monthly[month_key] = {
+                "deposits": 0,
+                "withdrawals": 0,
+                "interest": 0,
+                "credited": 0,
+                "balance": balance
             }
 
-        monthly_data[month_key]["Deposits"] += daily_deposits
-        monthly_data[month_key]["Withdrawals"] += daily_withdrawals
-        monthly_data[month_key]["Interest Earned"] += interest_today
-        monthly_data[month_key]["Interest Credited"] += credited_today
-        monthly_data[month_key]["Closing Balance"] = balance
+        monthly[month_key]["deposits"] += deposits
+        monthly[month_key]["withdrawals"] += withdrawals
+        monthly[month_key]["interest"] += interest
+        monthly[month_key]["credited"] += credited
+        monthly[month_key]["balance"] = balance
 
-        daily_rows.append({
-            "Date": current_date,
-            "Opening Balance": opening_balance,
-            "Deposits": daily_deposits,
-            "Withdrawals": daily_withdrawals,
-            "Interest Earned": interest_today,
-            "Interest Credited": credited_today,
-            "Closing Balance": balance,
-            "Annual Rate (%)": current_rate * 100
-        })
+        daily_rows.append([
+            current.strftime("%d/%m/%Y"),
+            money(opening),
+            money(deposits),
+            money(withdrawals),
+            money(interest),
+            money(credited),
+            money(balance),
+            f"{current_rate*100:.2f}%"
+        ])
 
-        current_date += timedelta(days=1)
+        if month_end or final_day:
+            chart_values.append(balance)
+            chart_labels.append(current.strftime("%d/%m"))
+
+        current += timedelta(days=1)
+
+    for month, values in monthly.items():
+
+        monthly_rows.append([
+            month,
+            money(values["deposits"]),
+            money(values["withdrawals"]),
+            money(values["interest"]),
+            money(values["credited"]),
+            money(values["balance"])
+        ])
 
     return {
-        "end_date": end_date,
-        "ending_balance": balance,
-        "total_interest": total_interest,
-        "monthly": pd.DataFrame(list(monthly_data.values())),
-        "daily": pd.DataFrame(daily_rows)
+        "principal": principal,
+        "rate": rate * 100,
+        "duration": months,
+        "start": start,
+        "end": end,
+        "interest": total_interest,
+        "balance": balance,
+        "daily_rows": daily_rows,
+        "monthly_rows": monthly_rows,
+        "chart_values": chart_values,
+        "chart_labels": chart_labels
     }
 
 
-# ============================================================
-# 4. SIDEBAR NAVIGATION
-# ============================================================
+# =========================================================
+# 4. SIDEBAR
+# =========================================================
 
 with st.sidebar:
 
@@ -482,7 +744,7 @@ with st.sidebar:
     )
 
     st.markdown(
-        '<div class="savora-subtitle">DIGITAL SAVINGS PLATFORM</div>',
+        '<div class="savora-sub">DIGITAL SAVINGS PLATFORM</div>',
         unsafe_allow_html=True
     )
 
@@ -497,25 +759,20 @@ with st.sidebar:
             "Comparison",
             "Savings Goal",
             "Reports"
-        ],
-        label_visibility="visible"
+        ]
     )
 
     st.divider()
 
-    st.markdown("**ACCOUNT OVERVIEW**")
-    st.caption("Demo Mode")
+    st.markdown("**PLATFORM STATUS**")
+    st.success("Demo Mode")
     st.caption("Currency: VND")
-
-    st.divider()
-
-    st.caption("SAVORA 2.0")
-    st.caption("Digital Savings Management")
+    st.caption("Version 2.2")
 
 
-# ============================================================
+# =========================================================
 # 5. DASHBOARD
-# ============================================================
+# =========================================================
 
 if page == "Dashboard":
 
@@ -523,175 +780,169 @@ if page == "Dashboard":
     <div class="hero">
         <h2>Welcome to SAVORA</h2>
         <p>Your savings. Your future. Your financial control.</p>
+        <small>Digital Savings Management</small>
     </div>
     """, unsafe_allow_html=True)
 
     fixed = st.session_state.fixed_result
     flexible = st.session_state.flex_result
 
-    fixed_balance = (
-        fixed["total_received"] if fixed else 0
-    )
-
-    flex_balance = (
-        flexible["ending_balance"] if flexible else 0
-    )
+    fixed_balance = fixed["total"] if fixed else 0
+    flex_balance = flexible["balance"] if flexible else 0
 
     total_balance = fixed_balance + flex_balance
 
-    fixed_interest = fixed["total_interest"] if fixed else 0
-    flex_interest = flexible["total_interest"] if flexible else 0
+    fixed_interest = fixed["interest"] if fixed else 0
+    flex_interest = flexible["interest"] if flexible else 0
 
     total_interest = fixed_interest + flex_interest
 
     st.subheader("Financial Overview")
 
-    c1, c2, c3, c4 = st.columns(4)
+    a, b, c = st.columns(3)
 
-    c1.metric(
-        "Total Savings",
-        money(total_balance)
-    )
+    with a:
+        stat_card("TOTAL SAVINGS", money(total_balance))
 
-    c2.metric(
-        "Total Interest Earned",
-        money(total_interest)
-    )
+    with b:
+        stat_card(
+            "TOTAL INTEREST EARNED",
+            money(total_interest),
+            True
+        )
 
-    c3.metric(
-        "Fixed-term Savings",
-        money(fixed_balance)
-    )
+    with c:
+        stat_card("ACTIVE PRODUCTS", int(bool(fixed)) + int(bool(flexible)))
 
-    c4.metric(
-        "Non-term Savings",
-        money(flex_balance)
-    )
+    st.write("")
 
-    st.caption(
-        "Dashboard totals use the latest simulations from each savings module. "
-        "They are not connected to real bank accounts."
-    )
+    a, b = st.columns(2)
+
+    with a:
+        stat_card("FIXED-TERM BALANCE", money(fixed_balance))
+
+    with b:
+        stat_card("NON-TERM BALANCE", money(flex_balance))
 
     st.divider()
 
-    st.subheader("Savings Portfolio")
+    st.subheader("Savings Products")
 
-    portfolio = pd.DataFrame({
-        "Product": [
-            "Fixed-term Savings",
-            "Non-term Savings"
-        ],
-        "Balance": [
-            fixed_balance,
-            flex_balance
-        ]
-    })
+    a, b = st.columns(2)
+
+    with a:
+        st.markdown("""
+        <div class="panel">
+            <div class="panel-title">🔒 Fixed-term Savings</div>
+            <p class="panel-text">
+                Stable interest rates and a predefined maturity date.
+                Suitable for planned savings.
+            </p>
+            <span class="rate-number">Predictable returns</span>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with b:
+        st.markdown("""
+        <div class="panel">
+            <div class="panel-title">💧 Non-term Savings</div>
+            <p class="panel-text">
+                Flexible deposits and withdrawals with daily interest
+                calculation.
+            </p>
+            <span class="rate-number">Flexible access</span>
+        </div>
+        """, unsafe_allow_html=True)
 
     if total_balance > 0:
 
-        fig = go.Figure(
-            data=[
-                go.Pie(
-                    labels=portfolio["Product"],
-                    values=portfolio["Balance"],
-                    hole=0.65,
-                    marker=dict(
-                        colors=["#1D3557", "#16A085"]
-                    ),
-                    textinfo="label+percent"
-                )
-            ]
+        st.subheader("Portfolio Allocation")
+
+        fixed_pct = fixed_balance / total_balance * 100
+        flex_pct = flex_balance / total_balance * 100
+
+        st.markdown(
+            f"""
+            <div class="panel">
+                <div style="display:flex;justify-content:space-between;
+                            color:#172B4D;font-size:13px;">
+                    <b>Fixed-term</b><b>{fixed_pct:.1f}%</b>
+                </div>
+                <div style="height:13px;background:#E5EAF0;
+                            border-radius:10px;margin:8px 0 15px;">
+                    <div style="height:13px;width:{fixed_pct}%;
+                                background:#142B49;border-radius:10px;">
+                    </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;
+                            color:#172B4D;font-size:13px;">
+                    <b>Non-term</b><b>{flex_pct:.1f}%</b>
+                </div>
+                <div style="height:13px;background:#E5EAF0;
+                            border-radius:10px;margin:8px 0;">
+                    <div style="height:13px;width:{flex_pct}%;
+                                background:#087F68;border-radius:10px;">
+                    </div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
         )
 
-        fig.update_layout(
-            height=380,
-            template="plotly_white",
-            margin=dict(t=30, b=20)
-        )
 
-        st.plotly_chart(fig, use_container_width=True)
-
-    else:
-        st.info(
-            "No savings simulations yet. Start by creating "
-            "a Fixed-term or Non-term savings simulation."
-        )
-
-    st.divider()
-
-    st.subheader("Quick Access")
-
-    q1, q2 = st.columns(2)
-
-    with q1:
-        st.markdown("### 🔒 Fixed-term")
-        st.write("Lock your deposit for a selected period and earn a fixed rate.")
-        st.caption("Predictable returns and maturity date.")
-
-    with q2:
-        st.markdown("### 💧 Non-term")
-        st.write("Manage flexible deposits and withdrawals.")
-        st.caption("Daily interest based on eligible balances.")
-
-
-# ============================================================
-# 6. FIXED-TERM SAVINGS
-# ============================================================
+# =========================================================
+# 6. FIXED-TERM
+# =========================================================
 
 elif page == "Fixed-term Savings":
 
-    st.title("🔒 Fixed-term Savings")
+    st.title("Fixed-term Savings")
 
-    st.caption(
-        "Earn a predetermined interest rate over a defined deposit term."
-    )
+    st.caption("Fixed interest rate deposit management.")
 
     st.info(
-        "Demo interest rates are illustrative only. "
-        "They are not current bank quotations."
+        "Interest rates below are illustrative data. "
+        "They are not live bank rates."
     )
 
-    left, right = st.columns([1, 1.5])
+    left, right = st.columns([1, 1.3])
 
     with left:
 
         st.subheader("Deposit Configuration")
 
-        fixed_principal = st.number_input(
+        principal = st.number_input(
             "Deposit Amount (VND)",
             min_value=1000.0,
             value=100_000_000.0,
             step=1_000_000.0,
-            key="fixed_principal"
+            key="fp"
         )
 
-        start_date = st.date_input(
+        start = st.date_input(
             "Start Date",
-            value=date.today(),
-            key="fixed_start"
+            date.today(),
+            key="fs"
         )
 
-        selected_term = st.selectbox(
+        term = st.selectbox(
             "Deposit Term",
-            list(FIXED_RATE_TABLE.keys()),
+            list(FIXED_RATES.keys()),
             format_func=lambda x: f"{x} months",
-            key="fixed_term"
+            key="ft"
         )
 
-        suggested_rate = FIXED_RATE_TABLE[selected_term]
-
-        fixed_rate = st.number_input(
-            "Fixed Interest Rate (% per year)",
+        rate = st.number_input(
+            "Interest Rate (% / year)",
             min_value=0.0,
             max_value=100.0,
-            value=float(suggested_rate),
+            value=float(FIXED_RATES[term]),
             step=0.1,
-            key="fixed_rate"
+            key="fr"
         )
 
-        payout_method = st.selectbox(
-            "Interest Payment Method",
+        method = st.selectbox(
+            "Interest Payment",
             [
                 "At maturity",
                 "Monthly payout",
@@ -699,75 +950,61 @@ elif page == "Fixed-term Savings":
             ]
         )
 
-        compounding_frequency = st.selectbox(
-            "Compounding Frequency",
-            [
-                12,
-                4,
-                2,
-                1
-            ],
+        frequency = st.selectbox(
+            "Reinvestment Frequency",
+            [12, 4, 2, 1],
             format_func=lambda x: {
                 12: "Monthly",
                 4: "Quarterly",
                 2: "Semi-annually",
                 1: "Annually"
             }[x],
-            disabled=(payout_method != "Reinvest interest")
+            disabled=method != "Reinvest interest"
         )
 
-        calculate_fixed_button = st.button(
-            "Calculate Fixed-term Savings",
+        run = st.button(
+            "Calculate Deposit",
             type="primary",
             use_container_width=True
         )
 
     with right:
 
-        st.subheader("Available Interest Rates")
+        st.subheader("Interest Rate Table")
 
-        rate_table = pd.DataFrame([
-            {
-                "Term": f"{term} months",
-                "Annual Rate": f"{rate:.2f}%"
-            }
-            for term, rate in FIXED_RATE_TABLE.items()
-        ])
+        rate_rows = [
+            [f"{k} months", f"{v:.2f}%"]
+            for k, v in FIXED_RATES.items()
+        ]
 
-        st.dataframe(
-            rate_table,
-            hide_index=True,
-            use_container_width=True
+        html_table(
+            ["Deposit Term", "Annual Interest Rate"],
+            rate_rows
         )
-
-        st.markdown("#### Product Features")
 
         st.markdown("""
-        - Predetermined interest rate
-        - Defined maturity date
-        - Interest paid at maturity or periodically
-        - Optional reinvestment simulation
-        - Early withdrawal simulation
-        """)
+        <div class="panel">
+            <div class="panel-title">Product Features</div>
+            <p class="panel-text">
+                • Fixed annual interest rate<br>
+                • Defined maturity date<br>
+                • Periodic interest payout<br>
+                • Interest reinvestment simulation<br>
+                • Early withdrawal estimation
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
 
-    if calculate_fixed_button:
+    if run:
 
-        result = calculate_fixed(
-            fixed_principal,
-            fixed_rate / 100,
-            start_date,
-            selected_term,
-            payout_method,
-            compounding_frequency
+        st.session_state.fixed_result = fixed_calculation(
+            principal,
+            rate / 100,
+            start,
+            term,
+            method,
+            frequency
         )
-
-        st.session_state.fixed_result = result
-
-        st.session_state.fixed_result["principal"] = fixed_principal
-        st.session_state.fixed_result["rate"] = fixed_rate
-        st.session_state.fixed_result["term"] = selected_term
-        st.session_state.fixed_result["start_date"] = start_date
-        st.session_state.fixed_result["payout_method"] = payout_method
 
     result = st.session_state.fixed_result
 
@@ -775,238 +1012,191 @@ elif page == "Fixed-term Savings":
 
         st.divider()
 
-        st.subheader("Fixed-term Results")
+        st.subheader("Deposit Results")
 
         a, b, c, d = st.columns(4)
 
-        a.metric(
-            "Principal",
-            money(result["principal"])
-        )
+        with a:
+            stat_card("PRINCIPAL", money(result["principal"]))
 
-        b.metric(
-            "Interest Earned",
-            money(result["total_interest"])
-        )
+        with b:
+            stat_card("INTEREST EARNED", money(result["interest"]), True)
 
-        c.metric(
-            "Maturity Value",
-            money(result["maturity_amount"])
-        )
+        with c:
+            stat_card("MATURITY VALUE", money(result["maturity_amount"]))
 
-        d.metric(
-            "Total Cash Received",
-            money(result["total_received"])
-        )
+        with d:
+            stat_card("TOTAL RECEIVED", money(result["total"]))
 
         st.success(
-            f"Maturity date: {result['maturity_date'].strftime('%d/%m/%Y')}"
+            "Maturity date: "
+            + result["maturity"].strftime("%d/%m/%Y")
         )
 
-        if payout_method == "Monthly payout":
+        if result["method"] == "Monthly payout":
+
             st.info(
-                f"Total interest paid during the term: "
-                f"{money(result['total_paid_out'])}. "
-                "Principal is returned at maturity."
+                "Interest is paid periodically. "
+                "Principal is returned at maturity. "
+                "Total periodic interest: "
+                + money(result["paid"])
             )
 
-        st.subheader("Fixed-term Growth")
+        st.subheader("Asset Growth")
 
-        schedule = result["schedule"]
-
-        fig = go.Figure()
-
-        fig.add_trace(
-            go.Scatter(
-                x=schedule["To"],
-                y=schedule["Closing Balance"],
-                mode="lines+markers",
-                name="Deposit Balance",
-                line=dict(color="#1D3557", width=3)
-            )
+        svg_chart(
+            [
+                {
+                    "name": "Balance",
+                    "values": result["chart_values"],
+                    "color": "#142B49"
+                }
+            ],
+            "Fixed-term Growth",
+            result["chart_labels"]
         )
 
-        fig.update_layout(
-            template="plotly_white",
-            height=380,
-            xaxis_title="Date",
-            yaxis_title="Balance (VND)",
-            hovermode="x unified"
+        st.subheader("Detailed Interest Schedule")
+
+        html_table(
+            [
+                "Period",
+                "Start",
+                "End",
+                "Days",
+                "Opening Balance",
+                "Interest",
+                "Paid",
+                "Closing Balance"
+            ],
+            result["rows"]
         )
 
-        fig.update_yaxes(tickformat=",.0f")
-
-        st.plotly_chart(fig, use_container_width=True)
-
-        st.subheader("Interest Schedule")
-
-        st.dataframe(
-            schedule.style.format({
-                "Opening Balance": "{:,.0f}",
-                "Interest Earned": "{:,.0f}",
-                "Interest Paid Out": "{:,.0f}",
-                "Closing Balance": "{:,.0f}"
-            }),
-            use_container_width=True,
-            hide_index=True
-        )
-
-        # Early withdrawal
         st.divider()
 
         st.subheader("Early Withdrawal Simulator")
 
-        st.caption(
-            "Illustrative simulation using a configurable early-withdrawal rate."
-        )
+        a, b = st.columns(2)
 
-        e1, e2 = st.columns(2)
-
-        with e1:
+        with a:
 
             withdrawal_date = st.date_input(
-                "Proposed Withdrawal Date",
+                "Withdrawal Date",
                 value=min(
-                    date.today() + timedelta(days=30),
-                    result["maturity_date"]
+                    result["start"] + timedelta(days=30),
+                    result["maturity"]
                 ),
-                min_value=result["start_date"],
-                max_value=result["maturity_date"],
-                key="withdrawal_date"
+                min_value=result["start"],
+                max_value=result["maturity"],
+                key="wd"
             )
 
-        with e2:
+        with b:
 
-            penalty_rate = st.number_input(
-                "Early Withdrawal Interest Rate (% per year)",
+            early_rate = st.number_input(
+                "Early Withdrawal Rate (% / year)",
                 min_value=0.0,
                 max_value=100.0,
                 value=0.1,
                 step=0.05
             )
 
-        early = calculate_early_withdrawal(
-            result["principal"],
-            penalty_rate / 100,
-            result["start_date"],
-            withdrawal_date
+        days = (withdrawal_date - result["start"]).days
+
+        early_interest = (
+            result["principal"] * early_rate / 100 * days / 365
         )
 
-        e1, e2, e3 = st.columns(3)
+        early_amount = result["principal"] + early_interest
 
-        e1.metric(
-            "Days Held",
-            f"{early['days']} days"
-        )
+        x, y, z = st.columns(3)
 
-        e2.metric(
-            "Early Withdrawal Interest",
-            money(early["interest"])
-        )
-
-        e3.metric(
-            "Early Withdrawal Amount",
-            money(early["total"])
-        )
+        x.metric("Days Held", days)
+        y.metric("Interest", money(early_interest))
+        z.metric("Withdrawal Amount", money(early_amount))
 
         st.warning(
-            "This is a simplified early-withdrawal model. "
-            "Actual banks may apply different rules, including "
-            "partial withdrawal, loss of preferential interest, "
-            "or product-specific conditions."
+            "Illustrative estimate only. Actual early withdrawal "
+            "conditions depend on the bank's product agreement."
         )
 
 
-# ============================================================
-# 7. NON-TERM SAVINGS
-# ============================================================
+# =========================================================
+# 7. NON-TERM
+# =========================================================
 
 elif page == "Non-term Savings":
 
-    st.title("💧 Non-term Savings")
+    st.title("Non-term Savings")
 
-    st.caption(
-        "Flexible savings with daily interest accrual and "
-        "balance-based calculations."
-    )
+    st.caption("Flexible savings with daily interest accrual.")
 
     st.info(
-        "The model calculates interest daily using actual daily balances "
-        "and capitalizes accrued interest monthly."
+        "Interest is calculated on daily balances using actual/365 "
+        "and credited monthly in this simulation."
     )
 
-    left, right = st.columns([1, 1.5])
+    a, b = st.columns(2)
 
-    with left:
+    with a:
 
-        st.subheader("Account Configuration")
-
-        flex_principal = st.number_input(
+        principal = st.number_input(
             "Initial Deposit (VND)",
             min_value=1000.0,
             value=50_000_000.0,
             step=1_000_000.0,
-            key="flex_principal"
+            key="np"
         )
 
-        flex_start = st.date_input(
+        start = st.date_input(
             "Start Date",
-            value=date.today(),
-            key="flex_start"
+            date.today(),
+            key="ns"
         )
 
-        flex_rate = st.number_input(
-            "Initial Annual Interest Rate (%)",
+        rate = st.number_input(
+            "Annual Interest Rate (%)",
             min_value=0.0,
             max_value=100.0,
             value=0.5,
-            step=0.05
+            step=0.05,
+            key="nr"
         )
 
-        flex_duration = st.number_input(
-            "Simulation Duration (Months)",
+        duration = st.number_input(
+            "Duration (Months)",
             min_value=1,
             max_value=120,
             value=12,
-            step=1
+            key="nd"
         )
 
-    with right:
-
-        st.subheader("Account Information")
+    with b:
 
         st.markdown("""
-        **Non-term Savings Characteristics**
-
-        - No predetermined maturity date
-        - Flexible deposits and withdrawals
-        - Interest accrues on daily eligible balance
-        - Interest rate can change
-        - Monthly interest capitalization in this model
-        """)
-
-        st.metric(
-            "Initial Deposit",
-            money(flex_principal)
-        )
-
-        st.metric(
-            "Initial Interest Rate",
-            f"{flex_rate:.2f}% / year"
-        )
+        <div class="panel">
+            <div class="panel-title">Account Characteristics</div>
+            <p class="panel-text">
+                • No fixed maturity date<br>
+                • Flexible deposits<br>
+                • Flexible withdrawals<br>
+                • Daily interest accrual<br>
+                • Variable interest rates<br>
+                • Monthly interest capitalization
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
 
     st.divider()
 
-    # Transaction manager
-
     st.subheader("Transaction Management")
 
-    with st.form("transaction_form"):
+    with st.form("new_transaction"):
 
         tx_date = st.date_input(
             "Transaction Date",
-            value=flex_start,
-            key="new_tx_date"
+            start,
+            key="ntd"
         )
 
         tx_type = st.selectbox(
@@ -1015,106 +1205,107 @@ elif page == "Non-term Savings":
         )
 
         tx_amount = st.number_input(
-            "Transaction Amount (VND)",
-            min_value=0.0,
+            "Amount (VND)",
+            min_value=1.0,
             value=1_000_000.0,
             step=100_000.0
         )
 
-        add_tx = st.form_submit_button(
-            "Add Transaction",
-            use_container_width=True
-        )
+        add_tx = st.form_submit_button("Add Transaction")
 
         if add_tx:
 
-            if tx_amount <= 0:
-                st.error("Transaction amount must be positive.")
+            end = add_months(start, duration)
+
+            if not start <= tx_date < end:
+
+                st.error("Transaction date is outside the simulation period.")
 
             else:
+
                 st.session_state.transactions.append({
-                    "Date": tx_date,
-                    "Type": tx_type,
-                    "Amount": tx_amount
+                    "date": tx_date,
+                    "type": tx_type,
+                    "amount": tx_amount
                 })
 
                 st.success("Transaction added.")
 
     if st.session_state.transactions:
 
-        tx_df = pd.DataFrame(
-            st.session_state.transactions
+        tx_rows = [
+            [
+                x["date"].strftime("%d/%m/%Y"),
+                x["type"],
+                money(x["amount"])
+            ]
+            for x in st.session_state.transactions
+        ]
+
+        html_table(
+            ["Date", "Type", "Amount"],
+            tx_rows
         )
 
-        st.dataframe(
-            tx_df,
-            hide_index=True,
-            use_container_width=True
-        )
-
-        if st.button("Clear All Transactions"):
+        if st.button("Clear Transactions"):
             st.session_state.transactions = []
             st.rerun()
 
-    else:
-        st.caption("No additional transactions added.")
-
     st.divider()
-
-    # Interest rate change manager
 
     st.subheader("Interest Rate Changes")
 
-    with st.form("rate_change_form"):
+    with st.form("new_rate"):
 
         rate_date = st.date_input(
             "Effective Date",
-            value=flex_start + timedelta(days=30),
-            key="new_rate_date"
+            start + timedelta(days=30),
+            key="nrd"
         )
 
         new_rate = st.number_input(
-            "New Annual Interest Rate (%)",
+            "New Annual Rate (%)",
             min_value=0.0,
             max_value=100.0,
             value=0.75,
             step=0.05
         )
 
-        add_rate = st.form_submit_button(
-            "Add Rate Change",
-            use_container_width=True
-        )
+        add_rate = st.form_submit_button("Add Rate Change")
 
         if add_rate:
 
-            st.session_state.rate_changes.append({
-                "Date": rate_date,
-                "Rate": new_rate
-            })
+            end = add_months(start, duration)
 
-            st.success("Interest rate change added.")
+            if not start <= rate_date < end:
+
+                st.error("Rate change is outside the simulation period.")
+
+            else:
+
+                st.session_state.rate_changes.append({
+                    "date": rate_date,
+                    "rate": new_rate
+                })
+
+                st.success("Interest rate change added.")
 
     if st.session_state.rate_changes:
 
-        rate_df = pd.DataFrame(
-            st.session_state.rate_changes
+        html_table(
+            ["Effective Date", "New Rate"],
+            [
+                [
+                    x["date"].strftime("%d/%m/%Y"),
+                    f"{x['rate']:.2f}%"
+                ]
+                for x in st.session_state.rate_changes
+            ]
         )
 
-        st.dataframe(
-            rate_df,
-            hide_index=True,
-            use_container_width=True
-        )
-
-        if st.button("Clear All Rate Changes"):
+        if st.button("Clear Rate Changes"):
             st.session_state.rate_changes = []
             st.rerun()
-
-    else:
-        st.caption("No rate changes scheduled.")
-
-    # Calculate button
 
     st.divider()
 
@@ -1124,54 +1315,38 @@ elif page == "Non-term Savings":
         use_container_width=True
     ):
 
-        end_date = add_months(
-            flex_start,
-            flex_duration
-        )
+        end = add_months(start, duration)
 
-        valid_transactions = all(
-            flex_start <= tx["Date"] < end_date
-            for tx in st.session_state.transactions
+        valid_tx = all(
+            start <= x["date"] < end
+            for x in st.session_state.transactions
         )
 
         valid_rates = all(
-            flex_start <= change["Date"] < end_date
-            for change in st.session_state.rate_changes
+            start <= x["date"] < end
+            for x in st.session_state.rate_changes
         )
 
-        if not valid_transactions:
-            st.error(
-                "All transaction dates must fall within "
-                "the simulation period."
-            )
+        if not valid_tx or not valid_rates:
 
-        elif not valid_rates:
-            st.error(
-                "All interest rate changes must fall within "
-                "the simulation period."
-            )
+            st.error("Please verify transaction and rate change dates.")
 
         else:
 
             try:
 
-                result = calculate_flexible(
-                    flex_principal,
-                    flex_rate / 100,
-                    flex_start,
-                    flex_duration,
+                st.session_state.flex_result = flexible_calculation(
+                    principal,
+                    rate / 100,
+                    start,
+                    duration,
                     st.session_state.transactions,
                     st.session_state.rate_changes
                 )
 
-                st.session_state.flex_result = result
-
-                st.session_state.flex_result["principal"] = flex_principal
-                st.session_state.flex_result["rate"] = flex_rate
-                st.session_state.flex_result["duration"] = flex_duration
-                st.session_state.flex_result["start_date"] = flex_start
-
             except ValueError as error:
+
+                st.session_state.flex_result = None
                 st.error(str(error))
 
     result = st.session_state.flex_result
@@ -1180,536 +1355,434 @@ elif page == "Non-term Savings":
 
         st.divider()
 
-        st.subheader("Non-term Savings Results")
+        st.subheader("Non-term Results")
 
         a, b, c = st.columns(3)
 
-        a.metric(
-            "Initial Deposit",
-            money(result["principal"])
-        )
+        with a:
+            stat_card("INITIAL PRINCIPAL", money(result["principal"]))
 
-        b.metric(
-            "Total Interest Earned",
-            money(result["total_interest"])
-        )
+        with b:
+            stat_card("INTEREST EARNED", money(result["interest"]), True)
 
-        c.metric(
-            "Ending Balance",
-            money(result["ending_balance"])
-        )
+        with c:
+            stat_card("ENDING BALANCE", money(result["balance"]))
 
         st.success(
-            f"Simulation completed. End date: "
-            f"{result['end_date'].strftime('%d/%m/%Y')}"
+            "Simulation completed: "
+            + result["end"].strftime("%d/%m/%Y")
         )
 
-        st.subheader("Balance Growth")
+        st.subheader("Daily Balance Growth")
 
-        daily_df = result["daily"]
-
-        fig = go.Figure()
-
-        fig.add_trace(
-            go.Scatter(
-                x=daily_df["Date"],
-                y=daily_df["Closing Balance"],
-                mode="lines",
-                name="Account Balance",
-                line=dict(
-                    color="#16A085",
-                    width=2.5
-                ),
-                fill="tozeroy",
-                fillcolor="rgba(22,160,133,0.08)"
-            )
+        svg_chart(
+            [
+                {
+                    "name": "Balance",
+                    "values": result["chart_values"],
+                    "color": "#087F68"
+                }
+            ],
+            "Non-term Savings Growth",
+            result["chart_labels"]
         )
-
-        fig.update_layout(
-            template="plotly_white",
-            height=400,
-            hovermode="x unified",
-            xaxis_title="Date",
-            yaxis_title="Balance (VND)"
-        )
-
-        fig.update_yaxes(tickformat=",.0f")
-
-        st.plotly_chart(fig, use_container_width=True)
 
         st.subheader("Monthly Interest Summary")
 
-        monthly_df = result["monthly"]
-
-        st.dataframe(
-            monthly_df.style.format({
-                "Deposits": "{:,.0f}",
-                "Withdrawals": "{:,.0f}",
-                "Interest Earned": "{:,.0f}",
-                "Interest Credited": "{:,.0f}",
-                "Closing Balance": "{:,.0f}"
-            }),
-            use_container_width=True,
-            hide_index=True
+        html_table(
+            [
+                "Month",
+                "Deposits",
+                "Withdrawals",
+                "Interest",
+                "Credited",
+                "Closing Balance"
+            ],
+            result["monthly_rows"]
         )
 
-        with st.expander("View daily transaction and interest ledger"):
+        with st.expander("View Daily Ledger"):
 
-            st.dataframe(
-                daily_df.style.format({
-                    "Opening Balance": "{:,.0f}",
-                    "Deposits": "{:,.0f}",
-                    "Withdrawals": "{:,.0f}",
-                    "Interest Earned": "{:,.2f}",
-                    "Interest Credited": "{:,.2f}",
-                    "Closing Balance": "{:,.2f}",
-                    "Annual Rate (%)": "{:.2f}%"
-                }),
-                use_container_width=True,
-                hide_index=True
+            html_table(
+                [
+                    "Date",
+                    "Opening",
+                    "Deposits",
+                    "Withdrawals",
+                    "Interest",
+                    "Credited",
+                    "Closing",
+                    "Rate"
+                ],
+                result["daily_rows"]
             )
 
 
-# ============================================================
-# 8. COMPARISON & WHAT-IF SIMULATION
-# ============================================================
+# =========================================================
+# 8. COMPARISON
+# =========================================================
 
 elif page == "Comparison":
 
-    st.title("⚖️ Savings Comparison")
+    st.title("Savings Comparison")
 
-    st.caption(
-        "Compare savings strategies and simulate alternative scenarios."
-    )
+    st.caption("Compare fixed-term and non-term savings.")
 
-    st.subheader("What-if Simulation")
+    a, b = st.columns(2)
 
-    c1, c2 = st.columns(2)
+    with a:
 
-    with c1:
-
-        compare_principal = st.number_input(
-            "Investment Amount (VND)",
+        principal = st.number_input(
+            "Investment Amount",
             min_value=1000.0,
             value=100_000_000.0,
             step=1_000_000.0
         )
 
-        compare_months = st.selectbox(
-            "Investment Duration",
+        months = st.selectbox(
+            "Duration",
             [3, 6, 9, 12, 18, 24, 36],
             index=3,
             format_func=lambda x: f"{x} months"
         )
 
-    with c2:
+    with b:
 
-        compare_fixed_rate = st.number_input(
-            "Fixed-term Interest Rate (%)",
-            min_value=0.0,
-            max_value=100.0,
+        fixed_rate = st.number_input(
+            "Fixed-term Rate (%)",
             value=5.5,
-            step=0.1
-        )
-
-        compare_flex_rate = st.number_input(
-            "Non-term Interest Rate (%)",
             min_value=0.0,
-            max_value=100.0,
+            max_value=100.0
+        )
+
+        flex_rate = st.number_input(
+            "Non-term Rate (%)",
             value=0.5,
-            step=0.05
+            min_value=0.0,
+            max_value=100.0
         )
 
-    comparison_frequency = st.selectbox(
-        "Fixed-term Reinvestment Frequency",
-        [12, 4, 2, 1],
-        format_func=lambda x: {
-            12: "Monthly",
-            4: "Quarterly",
-            2: "Semi-annually",
-            1: "Annually"
-        }[x]
-    )
+    if st.button("Compare Savings Products", type="primary"):
 
-    if st.button(
-        "Run Comparison",
-        type="primary",
-        use_container_width=True
-    ):
-
-        fixed = calculate_fixed(
-            compare_principal,
-            compare_fixed_rate / 100,
+        fixed = fixed_calculation(
+            principal,
+            fixed_rate / 100,
             date.today(),
-            compare_months,
-            "At maturity",
-            comparison_frequency
-        )
-
-        flexible = calculate_flexible(
-            compare_principal,
-            compare_flex_rate / 100,
-            date.today(),
-            compare_months,
-            [],
-            []
-        )
-
-        comparison_df = pd.DataFrame({
-            "Product": [
-                "Fixed-term Savings",
-                "Non-term Savings"
-            ],
-            "Principal": [
-                compare_principal,
-                compare_principal
-            ],
-            "Interest Earned": [
-                fixed["total_interest"],
-                flexible["total_interest"]
-            ],
-            "Ending Balance": [
-                fixed["total_received"],
-                flexible["ending_balance"]
-            ]
-        })
-
-        st.session_state.comparison_result = comparison_df
-
-    if "comparison_result" in st.session_state:
-
-        comparison_df = st.session_state.comparison_result
-
-        st.divider()
-
-        st.subheader("Comparison Results")
-
-        st.dataframe(
-            comparison_df.style.format({
-                "Principal": "{:,.0f}",
-                "Interest Earned": "{:,.0f}",
-                "Ending Balance": "{:,.0f}"
-            }),
-            use_container_width=True,
-            hide_index=True
-        )
-
-        fig = go.Figure()
-
-        fig.add_trace(
-            go.Bar(
-                x=comparison_df["Product"],
-                y=comparison_df["Ending Balance"],
-                marker_color=["#1D3557", "#16A085"],
-                text=[
-                    f"{x:,.0f}"
-                    for x in comparison_df["Ending Balance"]
-                ],
-                textposition="outside"
-            )
-        )
-
-        fig.update_layout(
-            title="Ending Balance Comparison",
-            template="plotly_white",
-            height=400,
-            yaxis_title="VND"
-        )
-
-        st.plotly_chart(fig, use_container_width=True)
-
-        difference = (
-            comparison_df.iloc[0]["Ending Balance"]
-            - comparison_df.iloc[1]["Ending Balance"]
-        )
-
-        if difference > 0:
-            st.success(
-                f"Fixed-term generates {money(difference)} "
-                "more in this scenario."
-            )
-        elif difference < 0:
-            st.info(
-                f"Non-term generates {money(abs(difference))} "
-                "more in this scenario."
-            )
-        else:
-            st.info("Both products generate the same ending balance.")
-
-    st.divider()
-
-    st.subheader("Interest Rate Sensitivity")
-
-    sensitivity_rate = st.slider(
-        "Change the fixed-term interest rate",
-        min_value=0.0,
-        max_value=15.0,
-        value=5.5,
-        step=0.25
-    )
-
-    sensitivity_amount = 100_000_000
-    sensitivity_months = 12
-
-    sensitivity_values = []
-
-    for rate in [
-        sensitivity_rate - 1,
-        sensitivity_rate - 0.5,
-        sensitivity_rate,
-        sensitivity_rate + 0.5,
-        sensitivity_rate + 1
-    ]:
-
-        rate = max(0, rate)
-
-        outcome = calculate_fixed(
-            sensitivity_amount,
-            rate / 100,
-            date.today(),
-            sensitivity_months,
+            months,
             "At maturity",
             12
         )
 
-        sensitivity_values.append({
-            "Interest Rate": rate,
-            "Total Received": outcome["total_received"]
-        })
+        flexible = flexible_calculation(
+            principal,
+            flex_rate / 100,
+            date.today(),
+            months,
+            [],
+            []
+        )
 
-    sensitivity_df = pd.DataFrame(sensitivity_values)
+        st.session_state.comparison = {
+            "fixed": fixed,
+            "flex": flexible
+        }
 
-    st.dataframe(
-        sensitivity_df.style.format({
-            "Interest Rate": "{:.2f}%",
-            "Total Received": "{:,.0f}"
-        }),
-        use_container_width=True,
-        hide_index=True
+    result = st.session_state.get("comparison")
+
+    if result:
+
+        fixed = result["fixed"]
+        flex = result["flex"]
+
+        html_table(
+            ["Product", "Principal", "Interest", "Ending Balance"],
+            [
+                [
+                    "Fixed-term",
+                    money(principal),
+                    money(fixed["interest"]),
+                    money(fixed["total"])
+                ],
+                [
+                    "Non-term",
+                    money(principal),
+                    money(flex["interest"]),
+                    money(flex["balance"])
+                ]
+            ]
+        )
+
+        difference = fixed["total"] - flex["balance"]
+
+        if difference > 0:
+
+            st.success(
+                "Fixed-term earns "
+                + money(difference)
+                + " more in this scenario."
+            )
+
+        elif difference < 0:
+
+            st.info(
+                "Non-term earns "
+                + money(abs(difference))
+                + " more in this scenario."
+            )
+
+        else:
+
+            st.info("Both products have equal returns.")
+
+    st.divider()
+
+    st.subheader("Simple vs Compound Interest")
+
+    p = st.number_input(
+        "Principal",
+        min_value=1000.0,
+        value=100_000_000.0,
+        key="cp"
+    )
+
+    r = st.number_input(
+        "Annual Rate (%)",
+        min_value=0.0,
+        max_value=100.0,
+        value=6.0,
+        key="cr"
+    )
+
+    t = st.number_input(
+        "Duration (Years)",
+        min_value=0.1,
+        value=5.0,
+        key="ct"
+    )
+
+    n = st.selectbox(
+        "Compounding Frequency",
+        [12, 4, 2, 1]
+    )
+
+    simple = p * (1 + r / 100 * t)
+
+    compound = p * (
+        1 + (r / 100) / n
+    ) ** (n * t)
+
+    a, b, c = st.columns(3)
+
+    a.metric("Simple Interest", money(simple - p))
+    b.metric("Compound Interest", money(compound - p))
+    c.metric("Difference", money(compound - simple))
+
+    values_simple = []
+    values_compound = []
+    labels = []
+
+    for month in range(int(t * 12) + 1):
+
+        years = month / 12
+
+        values_simple.append(
+            p * (1 + r / 100 * years)
+        )
+
+        values_compound.append(
+            p * (1 + r / 100 / n) ** (n * years)
+        )
+
+        labels.append(str(month))
+
+    svg_chart(
+        [
+            {
+                "name": "Simple",
+                "values": values_simple,
+                "color": "#142B49"
+            },
+            {
+                "name": "Compound",
+                "values": values_compound,
+                "color": "#087F68"
+            }
+        ],
+        "Simple vs Compound Growth",
+        labels
     )
 
 
-# ============================================================
+# =========================================================
 # 9. SAVINGS GOAL
-# ============================================================
+# =========================================================
 
 elif page == "Savings Goal":
 
-    st.title("🎯 Savings Goal")
+    st.title("Savings Goal")
 
-    st.caption(
-        "Plan your future savings and estimate how much you need to save."
-    )
+    st.caption("Plan your future financial target.")
 
-    c1, c2 = st.columns(2)
+    a, b = st.columns(2)
 
-    with c1:
+    with a:
 
-        goal = st.number_input(
-            "Target Savings Amount (VND)",
+        target = st.number_input(
+            "Target Savings",
             min_value=1000.0,
-            value=float(st.session_state.savings_goal),
+            value=200_000_000.0,
             step=1_000_000.0
         )
 
-        current_savings = st.number_input(
-            "Current Savings (VND)",
+        current = st.number_input(
+            "Current Savings",
             min_value=0.0,
             value=50_000_000.0,
             step=1_000_000.0
         )
 
-    with c2:
+    with b:
 
-        monthly_contribution = st.number_input(
-            "Monthly Contribution (VND)",
+        monthly = st.number_input(
+            "Monthly Contribution",
             min_value=0.0,
             value=5_000_000.0,
             step=500_000.0
         )
 
-        expected_rate = st.number_input(
+        annual = st.number_input(
             "Expected Annual Return (%)",
             min_value=0.0,
             max_value=100.0,
-            value=5.0,
-            step=0.1
+            value=5.0
         )
 
-    st.session_state.savings_goal = goal
+    balance = current
+    month = 0
 
-    monthly_rate = expected_rate / 100 / 12
+    monthly_rate = annual / 100 / 12
 
-    balance = current_savings
-    months_needed = 0
+    values = [balance]
+    labels = ["0"]
 
-    goal_history = [{
-        "Month": 0,
-        "Savings": balance
-    }]
+    while balance < target and month < 1200:
 
-    while balance < goal and months_needed < 1200:
+        balance = balance * (1 + monthly_rate) + monthly
 
-        balance = (
-            balance * (1 + monthly_rate)
-            + monthly_contribution
-        )
+        month += 1
 
-        months_needed += 1
+        values.append(balance)
+        labels.append(str(month))
 
-        goal_history.append({
-            "Month": months_needed,
-            "Savings": balance
-        })
-
-        if monthly_contribution == 0 and monthly_rate == 0:
+        if monthly == 0 and monthly_rate == 0:
             break
 
     st.divider()
 
-    if current_savings >= goal:
+    if current >= target:
 
-        st.success("Congratulations! Your savings goal has been reached.")
+        st.success("Your target has already been reached.")
 
-    elif balance >= goal:
+    elif balance >= target:
 
         a, b = st.columns(2)
 
-        a.metric(
-            "Estimated Time to Goal",
-            f"{months_needed} months"
-        )
+        a.metric("Estimated Duration", f"{month} months")
+        b.metric("Projected Savings", money(balance))
 
-        b.metric(
-            "Estimated Savings",
-            money(balance)
-        )
+        progress = min(current / target, 1.0)
 
-        st.info(
-            f"Approximately {months_needed // 12} years "
-            f"and {months_needed % 12} months to reach your goal."
-        )
+        st.progress(progress)
 
     else:
 
-        st.warning(
-            "The target cannot be reached with the current "
-            "contribution and interest assumptions."
-        )
+        st.warning("The target cannot be reached with these assumptions.")
 
-    goal_df = pd.DataFrame(goal_history)
-
-    fig = go.Figure()
-
-    fig.add_trace(
-        go.Scatter(
-            x=goal_df["Month"],
-            y=goal_df["Savings"],
-            mode="lines",
-            fill="tozeroy",
-            name="Projected Savings",
-            line=dict(
-                color="#16A085",
-                width=3
-            )
-        )
-    )
-
-    fig.add_hline(
-        y=goal,
-        line_dash="dash",
-        line_color="#E6A23C",
-        annotation_text="Target"
-    )
-
-    fig.update_layout(
-        title="Savings Goal Projection",
-        template="plotly_white",
-        height=400,
-        xaxis_title="Months",
-        yaxis_title="Savings (VND)"
-    )
-
-    fig.update_yaxes(tickformat=",.0f")
-
-    st.plotly_chart(fig, use_container_width=True)
-
-    st.caption(
-        "Projection assumes contributions at the end of each month "
-        "and a constant monthly-equivalent interest rate."
+    svg_chart(
+        [
+            {
+                "name": "Savings",
+                "values": values,
+                "color": "#087F68"
+            }
+        ],
+        "Savings Goal Projection",
+        labels
     )
 
 
-# ============================================================
+# =========================================================
 # 10. REPORTS
-# ============================================================
+# =========================================================
 
 elif page == "Reports":
 
-    st.title("📑 Financial Reports")
-
-    st.caption(
-        "Review and export the latest savings simulations."
-    )
+    st.title("Financial Reports")
 
     fixed = st.session_state.fixed_result
-    flexible = st.session_state.flex_result
+    flex = st.session_state.flex_result
 
-    report_rows = []
+    rows = []
 
     if fixed:
 
-        report_rows.append({
-            "Product": "Fixed-term Savings",
-            "Principal": fixed["principal"],
-            "Interest Earned": fixed["total_interest"],
-            "Total Received": fixed["total_received"],
-            "Interest Rate (%)": fixed["rate"],
-            "Term": f"{fixed['term']} months"
-        })
+        rows.append([
+            "Fixed-term",
+            money(fixed["principal"]),
+            money(fixed["interest"]),
+            money(fixed["total"])
+        ])
 
-    if flexible:
+    if flex:
 
-        report_rows.append({
-            "Product": "Non-term Savings",
-            "Principal": flexible["principal"],
-            "Interest Earned": flexible["total_interest"],
-            "Total Received": flexible["ending_balance"],
-            "Interest Rate (%)": flexible["rate"],
-            "Term": f"{flexible['duration']} months"
-        })
+        rows.append([
+            "Non-term",
+            money(flex["principal"]),
+            money(flex["interest"]),
+            money(flex["balance"])
+        ])
 
-    if report_rows:
+    if rows:
 
-        report_df = pd.DataFrame(report_rows)
-
-        st.dataframe(
-            report_df.style.format({
-                "Principal": "{:,.0f}",
-                "Interest Earned": "{:,.0f}",
-                "Total Received": "{:,.0f}",
-                "Interest Rate (%)": "{:.2f}%"
-            }),
-            use_container_width=True,
-            hide_index=True
+        html_table(
+            ["Product", "Principal", "Interest", "Total"],
+            rows
         )
 
-        csv = report_df.to_csv(
-            index=False
-        ).encode("utf-8-sig")
+        csv_rows = [
+            "Product,Principal,Interest,Total"
+        ]
+
+        if fixed:
+
+            csv_rows.append(
+                "Fixed-term,"
+                f"{fixed['principal']},"
+                f"{fixed['interest']},"
+                f"{fixed['total']}"
+            )
+
+        if flex:
+
+            csv_rows.append(
+                "Non-term,"
+                f"{flex['principal']},"
+                f"{flex['interest']},"
+                f"{flex['balance']}"
+            )
+
+        csv_content = "\n".join(csv_rows)
 
         st.download_button(
-            "Download Savings Report (CSV)",
-            data=csv,
-            file_name="savora_savings_report.csv",
+            "Download Report CSV",
+            data=csv_content,
+            file_name="savora_report.csv",
             mime="text/csv"
         )
 
     else:
 
-        st.info(
-            "No reports available. Complete a savings simulation first."
-        )
+        st.info("Run a savings simulation to generate reports.")
 
     st.divider()
 
@@ -1717,61 +1790,64 @@ elif page == "Reports":
 
     if st.session_state.transactions:
 
-        tx_report = pd.DataFrame(
-            st.session_state.transactions
-        )
-
-        st.dataframe(
-            tx_report,
-            hide_index=True,
-            use_container_width=True
+        html_table(
+            ["Date", "Type", "Amount"],
+            [
+                [
+                    x["date"].strftime("%d/%m/%Y"),
+                    x["type"],
+                    money(x["amount"])
+                ]
+                for x in st.session_state.transactions
+            ]
         )
 
     else:
-        st.caption("No non-term transactions recorded.")
+
+        st.caption("No transaction history.")
 
     st.subheader("Interest Rate History")
 
     if st.session_state.rate_changes:
 
-        rate_report = pd.DataFrame(
-            st.session_state.rate_changes
-        )
-
-        st.dataframe(
-            rate_report,
-            hide_index=True,
-            use_container_width=True
+        html_table(
+            ["Effective Date", "Interest Rate"],
+            [
+                [
+                    x["date"].strftime("%d/%m/%Y"),
+                    f"{x['rate']:.2f}%"
+                ]
+                for x in st.session_state.rate_changes
+            ]
         )
 
     else:
-        st.caption("No interest rate changes recorded.")
+
+        st.caption("No rate change history.")
 
 
-# ============================================================
+# =========================================================
 # 11. FOOTER
-# ============================================================
+# =========================================================
 
 st.divider()
 
-footer1, footer2 = st.columns(2)
-
-with footer1:
-
-    st.markdown(
-        "**SAVORA.** | Digital Savings Platform"
-    )
-
-    st.caption(
-        "Smart savings management and financial simulation."
-    )
-
-with footer2:
-
-    st.caption(
-        "Version 2.0 | Python + Streamlit + Pandas + Plotly"
-    )
-
-    st.caption(
-        "Educational simulation only. Not a banking or deposit-taking service."
-    )
+st.markdown(
+    """
+    <div style="
+        text-align:center;
+        color:#58677C;
+        padding:15px;
+        font-size:13px;
+    ">
+        <b style="color:#142B49;">SAVORA.</b>
+        Digital Savings Platform
+        <br>
+        Version 2.2 | Streamlit Only
+        <br><br>
+        Educational financial simulation.
+        Not a real banking service.
+    </div>
+    """,
+    unsafe_allow_html=True
+)

@@ -1851,3 +1851,124 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
+
+st.markdown("""
+<style>
+/* MAIN BACKGROUND */
+.stApp {
+    background-color: #F1F5F9 !important;
+    color: #172B4D !important;
+}
+
+/* ALL TEXT */
+.stApp p,
+.stApp label,
+.stApp span,
+.stApp div,
+.stApp li {
+    color: #172B4D;
+}
+
+/* SIDEBAR */
+[data-testid="stSidebar"] {
+    background-color: #102A43 !important;
+}
+
+[data-testid="stSidebar"] * {
+    color: #FFFFFF !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+    color: #D9E5F0 !important;
+}
+
+/* HEADINGS */
+h1, h2, h3, h4 {
+    color: #102A43 !important;
+    font-weight: 750 !important;
+}
+
+/* METRIC CARDS */
+[data-testid="stMetric"] {
+    background: #FFFFFF !important;
+    border: 1px solid #D6E0EA !important;
+    border-radius: 14px !important;
+    padding: 18px !important;
+}
+
+[data-testid="stMetricLabel"] {
+    color: #52657A !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #102A43 !important;
+    font-weight: 750 !important;
+}
+
+/* CUSTOM PANELS */
+.panel {
+    background: #FFFFFF !important;
+    border: 1px solid #D6E0EA !important;
+    border-radius: 16px !important;
+    padding: 20px !important;
+    color: #172B4D !important;
+}
+
+/* INPUTS */
+.stTextInput input,
+.stNumberInput input,
+.stDateInput input,
+.stSelectbox div[data-baseweb="select"] {
+    background-color: #FFFFFF !important;
+    color: #172B4D !important;
+    border: 1px solid #A9B9CA !important;
+    border-radius: 9px !important;
+}
+
+/* BUTTONS */
+.stButton button,
+.stDownloadButton button {
+    background-color: #087F6A !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 9px !important;
+    font-weight: 700 !important;
+}
+
+.stButton button:hover,
+.stDownloadButton button:hover {
+    background-color: #066653 !important;
+    color: #FFFFFF !important;
+}
+
+/* TABLES */
+[data-testid="stTable"],
+[data-testid="stDataFrame"] {
+    background-color: #FFFFFF !important;
+}
+
+[data-testid="stTable"] th {
+    background-color: #102A43 !important;
+    color: #FFFFFF !important;
+}
+
+[data-testid="stTable"] td {
+    color: #172B4D !important;
+}
+
+/* LINKS */
+a {
+    color: #087F6A !important;
+}
+
+/* DIVIDERS */
+hr {
+    border-color: #D6E0EA !important;
+}
+
+/* ALERTS */
+[data-testid="stAlert"] {
+    border-radius: 12px !important;
+}
+</style>
+""", unsafe_allow_html=True)

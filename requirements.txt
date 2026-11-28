@@ -1,5 +1,1 @@
 streamlit
-plotly
-pip 
-install 
-pandas

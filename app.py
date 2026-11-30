@@ -17,9 +17,9 @@ st.set_page_config(
 )
 
 # ============================================================
-# 1. GIAO DIỆN HIỆN ĐẠI (Be Vietnam Pro, bo góc 14-16px, ít màu)
+# 1. GIAO DIỆN HIỆN ĐẠI (Be Vietnam Pro, Sidebar Navigation)
 #    Nền: #F4F7FA | Card: #FFFFFF | Chữ: #0F172A | Phụ: #64748B
-#    Nhấn chính: #15803D (Xanh lá) | Nhấn phụ: #86EFAC / #ECFDF5
+#    Nhấn chính: #15803D (Xanh lá) | Nền chọn: #DCFCE7
 # ============================================================
 
 st.markdown("""
@@ -47,9 +47,9 @@ header[data-testid="stHeader"] {
 section[data-testid="stSidebar"] {
     background-color: #FFFFFF;
     border-right: 1px solid #E2E8F0;
-    width: 260px !important;
-    min-width: 260px !important;
-    max-width: 260px !important;
+    width: 265px !important;
+    min-width: 265px !important;
+    max-width: 265px !important;
 }
 section[data-testid="stSidebar"] > div {
     padding-top: 1.2rem;
@@ -57,7 +57,7 @@ section[data-testid="stSidebar"] > div {
     padding-right: 1rem;
 }
 
-/* Brand Sidebar */
+/* Logo thương hiệu SAVORA */
 .sidebar-brand {
     display: flex;
     align-items: center;
@@ -65,18 +65,84 @@ section[data-testid="stSidebar"] > div {
     margin-bottom: 4px;
 }
 .sidebar-brand-title {
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 800;
     color: #0F172A;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.4px;
 }
 .sidebar-brand-sub {
     font-size: 12px;
     color: #64748B;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
 }
 
-/* Tiêu đề & chữ */
+/* Tiêu đề nhóm Danh mục trong Sidebar */
+.nav-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1E293B;
+    padding: 6px 8px 6px 4px;
+    margin-top: 4px;
+}
+
+/* Vùng nền xám cực nhạt gom nhóm các mục con trong Sidebar */
+section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #F8FAFC !important;
+    border: 1px solid #F1F5F9 !important;
+    border-radius: 14px !important;
+    padding: 6px !important;
+    box-shadow: none !important;
+}
+
+/* Sidebar Navigation: Mục KHÔNG được chọn */
+[class*="st-key-nav_item_"] button {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 10px !important;
+    justify-content: flex-start !important;
+    padding: 8px 12px !important;
+    min-height: 40px !important;
+    margin-bottom: 2px !important;
+    transition: background-color 0.15s ease !important;
+}
+[class*="st-key-nav_item_"] button:hover {
+    background-color: #EEF2F6 !important;
+    transform: none !important;
+}
+[class*="st-key-nav_item_"] button p,
+[class*="st-key-nav_item_"] button span {
+    color: #1E293B !important;
+    font-weight: 500 !important;
+    font-size: 13.5px !important;
+}
+
+/* Sidebar Navigation: Mục ĐANG ĐƯỢC CHỌN (Nền xanh nhạt, chữ & icon xanh đậm) */
+[class*="st-key-nav_active_"] button {
+    background-color: #DCFCE7 !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 10px !important;
+    justify-content: flex-start !important;
+    padding: 8px 12px !important;
+    min-height: 40px !important;
+    margin-bottom: 2px !important;
+}
+[class*="st-key-nav_active_"] button:hover {
+    background-color: #DCFCE7 !important;
+    transform: none !important;
+}
+[class*="st-key-nav_active_"] button p,
+[class*="st-key-nav_active_"] button span {
+    color: #15803D !important;
+    font-weight: 700 !important;
+    font-size: 13.5px !important;
+}
+
+/* Tiêu đề & chữ khu vực nội dung chính */
 h1, h2, h3, h4 {
     color: #0F172A !important;
     font-weight: 700 !important;
@@ -106,11 +172,11 @@ h1, h2, h3, h4 {
     margin-bottom: 16px;
 }
 
-/* Card, Form & Container có viền (dùng cho biểu đồ) */
-[data-testid="stMetric"],
-[data-testid="stForm"],
-[data-testid="stExpander"],
-[data-testid="stVerticalBlockBorderWrapper"] {
+/* Card, Form & Container có viền ở nội dung chính */
+section.main [data-testid="stMetric"],
+section.main [data-testid="stForm"],
+section.main [data-testid="stExpander"],
+section.main [data-testid="stVerticalBlockBorderWrapper"] {
     background: #FFFFFF;
     border: 1px solid #E2E8F0 !important;
     border-radius: 14px !important;
@@ -138,33 +204,38 @@ h1, h2, h3, h4 {
     border-radius: 10px;
 }
 
-/* Nút bấm chuẩn */
-.stButton button, .stDownloadButton button, .stFormSubmitButton button {
+/* Nút bấm chuẩn ở nội dung chính */
+section.main .stButton button,
+.stDownloadButton button,
+.stFormSubmitButton button {
     background: #FFFFFF;
     border: 1px solid #CBD5E1;
     border-radius: 12px;
     transition: all 0.18s ease;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
 }
-.stButton button:hover, .stDownloadButton button:hover {
+section.main .stButton button:hover, .stDownloadButton button:hover {
     border-color: #15803D;
     background: #F8FAFC;
     transform: translateY(-1px);
 }
-.stButton button p, .stDownloadButton button p, .stFormSubmitButton button p {
+section.main .stButton button p,
+.stDownloadButton button p,
+.stFormSubmitButton button p {
     color: #0F172A !important;
     font-weight: 600;
     font-size: 14px;
 }
-.stButton button[kind="primary"], .stFormSubmitButton button[kind="primary"] {
+section.main .stButton button[kind="primary"],
+.stFormSubmitButton button[kind="primary"] {
     background: #15803D;
     border-color: #15803D;
 }
-.stButton button[kind="primary"]:hover {
+section.main .stButton button[kind="primary"]:hover {
     background: #166534;
     border-color: #166534;
 }
-.stButton button[kind="primary"] p {
+section.main .stButton button[kind="primary"] p {
     color: #FFFFFF !important;
 }
 
@@ -351,6 +422,7 @@ NGOAI_TE = {
 }
 
 for khoa, gia_tri in {
+    "trang": "Tổng quan",
     "giao_dich": [],
     "thay_doi_lai_suat": [],
     "ket_qua_co_ky_han": None,
@@ -378,7 +450,7 @@ EN = {
     'Mục tiêu tiết kiệm': 'Savings goal',
     'Quy đổi ngoại tệ': 'Currency converter',
     'Báo cáo tài chính': 'Financial report',
-    'DANH MỤC': 'MENU',
+    'Danh mục': 'Categories',
     'Loại tiền tệ': 'Currency',
     'Nền tảng quản lý tài chính cá nhân': 'Personal finance platform',
     'Tỷ giá mẫu, không cập nhật tự động.': 'Sample rate, not updated automatically.',
@@ -750,6 +822,10 @@ def ve_the_tong_quan(bieu_tuong, nhan, gia_tri):
     """
 
 
+def chon_trang(ten_trang):
+    st.session_state.trang = ten_trang
+
+
 # ============================================================
 # 4. TÍNH TOÁN TIỀN GỬI CÓ KỲ HẠN
 # ============================================================
@@ -949,37 +1025,58 @@ def tinh_muc_tieu(muc_tieu, hien_tai, gui_hang_thang, lai_suat):
 
 
 # ============================================================
-# 7. THANH ĐIỀU HƯỚNG (SIDEBAR 260PX)
+# 7. THANH ĐIỀU HƯỚNG (SIDEBAR NAVIGATION KHÔNG RADIO BUTTON)
 # ============================================================
 
+LOGO_SVG = """
+<svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="16" y="1" width="21" height="21" rx="4.5" transform="rotate(45 16 1)" fill="#15803D"/>
+  <path d="M16 7.5L18.1 13.9L24.5 16L18.1 18.1L16 24.5L13.9 18.1L7.5 16L13.9 13.9L16 7.5Z" fill="#FFFFFF"/>
+</svg>
+"""
+
+DANH_SACH_MENU = [
+    ("Tổng quan", ":material/bar_chart:"),
+    ("Tiết kiệm có kỳ hạn", ":material/account_balance_wallet:"),
+    ("Tiết kiệm không kỳ hạn", ":material/account_balance:"),
+    ("So sánh tiết kiệm", ":material/swap_horiz:"),
+    ("Mục tiêu tiết kiệm", ":material/track_changes:"),
+    ("Quy đổi ngoại tệ", ":material/currency_exchange:"),
+    ("Báo cáo tài chính", ":material/monitoring:"),
+]
+
 with st.sidebar:
+    # Logo SVG + tên thương hiệu giống ảnh mẫu
     st.markdown(
-        f'<div class="sidebar-brand"><span>💎</span>'
+        f'<div class="sidebar-brand">{LOGO_SVG}'
         f'<span class="sidebar-brand-title">SAVORA</span></div>'
         f'<div class="sidebar-brand-sub">{T("Nền tảng quản lý tài chính cá nhân")}</div>',
         unsafe_allow_html=True
     )
 
-    if "trang" in st.session_state:
-        st.session_state.trang = st.session_state.trang
-
-    trang = st.radio(
-        T("DANH MỤC"),
-        [
-            "Tổng quan",
-            "Tiết kiệm có kỳ hạn",
-            "Tiết kiệm không kỳ hạn",
-            "So sánh tiết kiệm",
-            "Mục tiêu tiết kiệm",
-            "Quy đổi ngoại tệ",
-            "Báo cáo tài chính"
-        ],
-        key="trang",
-        format_func=T
+    # Nhãn Danh mục
+    st.markdown(
+        f'<div class="nav-section-header"><span>📁 &nbsp;{T("Danh mục")}</span><span>⌃</span></div>',
+        unsafe_allow_html=True
     )
+
+    # Vùng nền xám cực nhạt gom toàn bộ danh mục
+    with st.container(border=True):
+        for ten_muc, bieu_tuong in DANH_SACH_MENU:
+            dang_chon = (st.session_state.trang == ten_muc)
+            tien_to = "nav_active_" if dang_chon else "nav_item_"
+            st.button(
+                T(ten_muc),
+                icon=bieu_tuong,
+                key=f"{tien_to}{ten_muc}",
+                on_click=chon_trang,
+                args=(ten_muc,),
+                use_container_width=True
+            )
 
     st.divider()
 
+    # Tùy chọn tiền tệ & ngôn ngữ
     MA_TIEN = st.selectbox(
         T("Loại tiền tệ"),
         list(NGOAI_TE),
@@ -998,8 +1095,6 @@ with st.sidebar:
         st.session_state.ty_gia[MA_TIEN] = TY_GIA
         st.caption(T("Tỷ giá mẫu, không cập nhật tự động."))
 
-    st.divider()
-
     st.selectbox(
         "🌐 Ngôn ngữ / Language",
         ["vi", "en"],
@@ -1008,6 +1103,7 @@ with st.sidebar:
     )
     st.caption(T("Phiên bản SAVORA 4.3"))
 
+trang = st.session_state.trang
 
 if MA_TIEN != "VND":
     st.warning(L(
@@ -1030,7 +1126,6 @@ if trang == "Tổng quan":
     tong_lai = (ckh["tong_lai"] if ckh else 0) + (kkh["tong_lai"] if kkh else 0)
     tong_goc = (ckh["tien_goc"] if ckh else 0) + (kkh["tien_goc"] if kkh else 0)
 
-    # Header chào mừng + công tắc ẩn/hiện số dư
     col_head, col_toggle = st.columns([4, 1.2])
     with col_head:
         st.markdown(
@@ -1044,7 +1139,6 @@ if trang == "Tổng quan":
 
     so_du_hien = dinh_dang_tien(du_ckh + du_kkh) if hien else "•••••••••"
 
-    # Thẻ Hero xanh lá
     st.markdown(
         f"""
         <div class="hero-balance">
@@ -1066,32 +1160,28 @@ if trang == "Tổng quan":
         unsafe_allow_html=True
     )
 
-    # Chức năng ưa thích (Grid 3x2)
     st.markdown(f'<div class="section-title">{L("Chức năng ưa thích", "Favourite features")}</div>', unsafe_allow_html=True)
 
-    def mo_trang(ten):
-        st.session_state.trang = ten
-
     loi_tat = [
-        ("🏦", "Tiết kiệm có kỳ hạn"),
-        ("💧", "Tiết kiệm không kỳ hạn"),
-        ("⚖️", "So sánh tiết kiệm"),
-        ("🎯", "Mục tiêu tiết kiệm"),
-        ("💱", "Quy đổi ngoại tệ"),
-        ("📊", "Báo cáo tài chính")
+        (":material/account_balance_wallet:", "Tiết kiệm có kỳ hạn"),
+        (":material/account_balance:", "Tiết kiệm không kỳ hạn"),
+        (":material/swap_horiz:", "So sánh tiết kiệm"),
+        (":material/track_changes:", "Mục tiêu tiết kiệm"),
+        (":material/currency_exchange:", "Quy đổi ngoại tệ"),
+        (":material/monitoring:", "Báo cáo tài chính")
     ]
     for dau in (0, 3):
         cols = st.columns(3, gap="medium")
         for cot, (bieu_tuong, ten) in zip(cols, loi_tat[dau:dau + 3]):
             cot.button(
-                f"{bieu_tuong}   {T(ten)}",
+                T(ten),
+                icon=bieu_tuong,
                 key=f"tat_{ten}",
-                on_click=mo_trang,
+                on_click=chon_trang,
                 args=(ten,),
                 use_container_width=True
             )
 
-    # Tổng quan tài chính (3 thẻ ngang)
     st.markdown(f'<div class="section-title">{T("Tổng quan tài chính")}</div>', unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3, gap="medium")
     with c1:
@@ -1110,7 +1200,6 @@ if trang == "Tổng quan":
             unsafe_allow_html=True
         )
 
-    # --- BIỂU ĐỒ PHÂN TÍCH TÀI SẢN (2 CỘT) ---
     st.markdown(
         f'<div class="section-title">{L("Biểu đồ phân tích tài sản", "Asset analytics")}</div>',
         unsafe_allow_html=True
@@ -1124,12 +1213,10 @@ if trang == "Tổng quan":
                     f'<div class="chart-title">{L("Cơ cấu Tiền gốc & Tiền lãi", "Principal vs Interest")} ({MA_TIEN})</div>',
                     unsafe_allow_html=True
                 )
-                nhom_cot = [T("Tiền gốc"), T("Tổng tiền lãi")]
-                gia_tri_cot = [quy_doi(tong_goc), quy_doi(tong_lai)]
                 st.bar_chart(
                     {
-                        L("Hạng mục", "Category"): nhom_cot,
-                        f"{T('Giá trị')} ({MA_TIEN})": gia_tri_cot
+                        L("Hạng mục", "Category"): [T("Tiền gốc"), T("Tổng tiền lãi")],
+                        f"{T('Giá trị')} ({MA_TIEN})": [quy_doi(tong_goc), quy_doi(tong_lai)]
                     },
                     x=L("Hạng mục", "Category"),
                     y=f"{T('Giá trị')} ({MA_TIEN})",
@@ -1143,7 +1230,6 @@ if trang == "Tổng quan":
                     f'<div class="chart-title">{L("Xu hướng tăng trưởng tài sản", "Asset growth trend")} ({MA_TIEN})</div>',
                     unsafe_allow_html=True
                 )
-                # Ghép chuỗi tăng trưởng của các sản phẩm đang mô phỏng
                 chuoi_ckh = ckh["bieu_do"] if ckh else []
                 chuoi_kkh = kkh["bieu_do"] if kkh else []
                 so_diem = max(len(chuoi_ckh), len(chuoi_kkh))
@@ -1165,7 +1251,6 @@ if trang == "Tổng quan":
                 "Simulate at least one Term or Demand deposit to view your asset analytics charts here."
             ))
 
-    # Lịch sử giao dịch gần đây
     st.markdown(f'<div class="section-title">{T("Lịch sử giao dịch gần đây")}</div>', unsafe_allow_html=True)
 
     if st.session_state.giao_dich:
@@ -1193,7 +1278,7 @@ if trang == "Tổng quan":
                 L("+ Tạo giao dịch mới", "+ Create new transaction"),
                 type="primary",
                 use_container_width=True,
-                on_click=mo_trang,
+                on_click=chon_trang,
                 args=("Tiết kiệm không kỳ hạn",)
             )
 
@@ -1419,7 +1504,7 @@ elif trang == "Tiết kiệm không kỳ hạn":
 
 
 # ============================================================
-# 11. SO SÁNH TIẾT KIỆM (CÓ BIỂU ĐỒ SO SÁNH & LÃI KÉP)
+# 11. SO SÁNH TIẾT KIỆM
 # ============================================================
 
 elif trang == "So sánh tiết kiệm":
@@ -1466,7 +1551,6 @@ elif trang == "So sánh tiết kiệm":
         else:
             st.info(T("Hai phương án có giá trị tương đương."))
 
-        # Biểu đồ cột so sánh 2 sản phẩm
         with st.container(border=True):
             st.markdown(
                 f'<div class="chart-title">{L("Biểu đồ so sánh tổng giá trị nhận được", "Total value comparison")} ({MA_TIEN})</div>',
@@ -1507,7 +1591,6 @@ elif trang == "So sánh tiết kiệm":
         ("Chênh lệch", dinh_dang_tien(lai_kep - lai_don))
     ])
 
-    # Biểu đồ đường so sánh Lãi đơn vs Lãi kép theo từng năm
     if goc > 0:
         so_buoc = max(2, int(so_nam))
         ds_don = [quy_doi(goc + goc * lai_nam / 100 * (so_nam * i / so_buoc)) for i in range(so_buoc + 1)]
@@ -1609,7 +1692,7 @@ elif trang == "Quy đổi ngoại tệ":
 
 
 # ============================================================
-# 14. BÁO CÁO TÀI CHÍNH (CÓ BIỂU ĐỒ TỔNG HỢP GỐC & LÃI)
+# 14. BÁO CÁO TÀI CHÍNH
 # ============================================================
 
 elif trang == "Báo cáo tài chính":
@@ -1637,7 +1720,6 @@ elif trang == "Báo cáo tài chính":
             })
 
     if bao_cao:
-        # Biểu đồ cột chồng Tiền gốc + Tiền lãi theo sản phẩm
         with st.container(border=True):
             st.markdown(
                 f'<div class="chart-title">{L("Tổng hợp Tiền gốc và Tiền lãi theo sản phẩm", "Principal & Interest by product")} ({MA_TIEN})</div>',

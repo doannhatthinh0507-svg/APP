@@ -19,7 +19,7 @@ st.set_page_config(
 # ============================================================
 # 1. GIAO DIỆN HIỆN ĐẠI (Be Vietnam Pro, bo góc 14-16px, ít màu)
 #    Nền: #F4F7FA | Card: #FFFFFF | Chữ: #0F172A | Phụ: #64748B
-#    Nhấn chính: #15803D (Xanh lá) | Nhấn phụ nhẹ: #ECFDF5
+#    Nhấn chính: #15803D (Xanh lá) | Nhấn phụ: #86EFAC / #ECFDF5
 # ============================================================
 
 st.markdown("""
@@ -88,6 +88,12 @@ h1, h2, h3, h4 {
     color: #0F172A;
     margin: 26px 0 14px 0;
 }
+.chart-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 8px;
+}
 .greeting-sub {
     font-size: 13px;
     color: #64748B;
@@ -100,13 +106,14 @@ h1, h2, h3, h4 {
     margin-bottom: 16px;
 }
 
-/* Card & Form mặc định của Streamlit */
+/* Card, Form & Container có viền (dùng cho biểu đồ) */
 [data-testid="stMetric"],
 [data-testid="stForm"],
-[data-testid="stExpander"] {
+[data-testid="stExpander"],
+[data-testid="stVerticalBlockBorderWrapper"] {
     background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 14px;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 14px !important;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
 }
 [data-testid="stMetric"], [data-testid="stForm"] {
@@ -161,7 +168,7 @@ h1, h2, h3, h4 {
     color: #FFFFFF !important;
 }
 
-/* Thẻ số dư Hero (giống hình mẫu với hiệu ứng sóng/cột nhẹ) */
+/* Thẻ số dư Hero */
 .hero-balance {
     position: relative;
     overflow: hidden;
@@ -204,7 +211,7 @@ h1, h2, h3, h4 {
     pointer-events: none;
 }
 
-/* Nút lối tắt Chức năng ưa thích (bo góc 14px, căn trái gọn gàng) */
+/* Nút lối tắt Chức năng ưa thích */
 [class*="st-key-tat_"] button {
     min-height: 68px;
     border-radius: 14px !important;
@@ -219,7 +226,7 @@ h1, h2, h3, h4 {
     box-shadow: 0 6px 16px rgba(21, 128, 61, 0.08) !important;
 }
 
-/* Thẻ Tổng quan tài chính (3 card ngang có icon + đường sóng) */
+/* Thẻ Tổng quan tài chính */
 .stat-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
@@ -260,7 +267,7 @@ h1, h2, h3, h4 {
     color: #0F172A;
 }
 
-/* Empty state lịch sử giao dịch */
+/* Empty state */
 .empty-box {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
@@ -322,6 +329,7 @@ h1, h2, h3, h4 {
 """, unsafe_allow_html=True)
 
 MAU_BIEU_DO = "#15803D"
+MAU_BIEU_DO_PHU = "#86EFAC"
 
 # ============================================================
 # 2. DỮ LIỆU MẶC ĐỊNH
@@ -1010,7 +1018,7 @@ if MA_TIEN != "VND":
 
 
 # ============================================================
-# 8. TỔNG QUAN (THEO BỐ CỤC HÌNH MẪU)
+# 8. TỔNG QUAN (CÓ BIỂU ĐỒ PHÂN BỔ & TĂNG TRƯỞNG)
 # ============================================================
 
 if trang == "Tổng quan":
@@ -1020,6 +1028,7 @@ if trang == "Tổng quan":
     du_ckh = ckh["tong_nhan"] if ckh else 0
     du_kkh = kkh["so_du"] if kkh else 0
     tong_lai = (ckh["tong_lai"] if ckh else 0) + (kkh["tong_lai"] if kkh else 0)
+    tong_goc = (ckh["tien_goc"] if ckh else 0) + (kkh["tien_goc"] if kkh else 0)
 
     # Header chào mừng + công tắc ẩn/hiện số dư
     col_head, col_toggle = st.columns([4, 1.2])
@@ -1100,6 +1109,61 @@ if trang == "Tổng quan":
             ve_the_tong_quan("%", "Tổng tiền lãi", dinh_dang_tien(tong_lai) if hien else "•••••"),
             unsafe_allow_html=True
         )
+
+    # --- BIỂU ĐỒ PHÂN TÍCH TÀI SẢN (2 CỘT) ---
+    st.markdown(
+        f'<div class="section-title">{L("Biểu đồ phân tích tài sản", "Asset analytics")}</div>',
+        unsafe_allow_html=True
+    )
+    if ckh or kkh:
+        col_chart1, col_chart2 = st.columns([1.15, 1], gap="medium")
+
+        with col_chart1:
+            with st.container(border=True):
+                st.markdown(
+                    f'<div class="chart-title">{L("Cơ cấu Tiền gốc & Tiền lãi", "Principal vs Interest")} ({MA_TIEN})</div>',
+                    unsafe_allow_html=True
+                )
+                nhom_cot = [T("Tiền gốc"), T("Tổng tiền lãi")]
+                gia_tri_cot = [quy_doi(tong_goc), quy_doi(tong_lai)]
+                st.bar_chart(
+                    {
+                        L("Hạng mục", "Category"): nhom_cot,
+                        f"{T('Giá trị')} ({MA_TIEN})": gia_tri_cot
+                    },
+                    x=L("Hạng mục", "Category"),
+                    y=f"{T('Giá trị')} ({MA_TIEN})",
+                    color=MAU_BIEU_DO,
+                    height=260
+                )
+
+        with col_chart2:
+            with st.container(border=True):
+                st.markdown(
+                    f'<div class="chart-title">{L("Xu hướng tăng trưởng tài sản", "Asset growth trend")} ({MA_TIEN})</div>',
+                    unsafe_allow_html=True
+                )
+                # Ghép chuỗi tăng trưởng của các sản phẩm đang mô phỏng
+                chuoi_ckh = ckh["bieu_do"] if ckh else []
+                chuoi_kkh = kkh["bieu_do"] if kkh else []
+                so_diem = max(len(chuoi_ckh), len(chuoi_kkh))
+                tong_tang_truong = []
+                for i in range(so_diem):
+                    v1 = chuoi_ckh[min(i, len(chuoi_ckh) - 1)] if chuoi_ckh else 0
+                    v2 = chuoi_kkh[min(i, len(chuoi_kkh) - 1)] if chuoi_kkh else 0
+                    tong_tang_truong.append(quy_doi(v1 + v2))
+
+                st.area_chart(
+                    {f"{T('Tổng số dư')} ({MA_TIEN})": tong_tang_truong},
+                    color=MAU_BIEU_DO,
+                    height=260
+                )
+    else:
+        with st.container(border=True):
+            st.caption(L(
+                "Hãy mô phỏng ít nhất một khoản Tiết kiệm có kỳ hạn hoặc Không kỳ hạn để xem biểu đồ phân tích tài sản tại đây.",
+                "Simulate at least one Term or Demand deposit to view your asset analytics charts here."
+            ))
 
     # Lịch sử giao dịch gần đây
     st.markdown(f'<div class="section-title">{T("Lịch sử giao dịch gần đây")}</div>', unsafe_allow_html=True)
@@ -1355,7 +1419,7 @@ elif trang == "Tiết kiệm không kỳ hạn":
 
 
 # ============================================================
-# 11. SO SÁNH TIẾT KIỆM
+# 11. SO SÁNH TIẾT KIỆM (CÓ BIỂU ĐỒ SO SÁNH & LÃI KÉP)
 # ============================================================
 
 elif trang == "So sánh tiết kiệm":
@@ -1393,6 +1457,7 @@ elif trang == "So sánh tiết kiệm":
                 ("Tiết kiệm có kỳ hạn", ss["ckh"], "tong_nhan"),
                 ("Tiết kiệm không kỳ hạn", ss["kkh"], "so_du")]
         ])
+
         chenh = ss["ckh"]["tong_nhan"] - ss["kkh"]["so_du"]
         if chenh > 0:
             st.success(L("Gửi có kỳ hạn cao hơn ", "Term deposit earns more by ") + dinh_dang_tien(chenh) + ".")
@@ -1400,6 +1465,24 @@ elif trang == "So sánh tiết kiệm":
             st.info(L("Gửi không kỳ hạn cao hơn ", "Demand deposit earns more by ") + dinh_dang_tien(-chenh) + ".")
         else:
             st.info(T("Hai phương án có giá trị tương đương."))
+
+        # Biểu đồ cột so sánh 2 sản phẩm
+        with st.container(border=True):
+            st.markdown(
+                f'<div class="chart-title">{L("Biểu đồ so sánh tổng giá trị nhận được", "Total value comparison")} ({MA_TIEN})</div>',
+                unsafe_allow_html=True
+            )
+            st.bar_chart(
+                {
+                    T("Sản phẩm"): [T("Tiết kiệm có kỳ hạn"), T("Tiết kiệm không kỳ hạn")],
+                    T("Tiền gốc"): [quy_doi(ss["goc"]), quy_doi(ss["goc"])],
+                    T("Tiền lãi"): [quy_doi(ss["ckh"]["tong_lai"]), quy_doi(ss["kkh"]["tong_lai"])]
+                },
+                x=T("Sản phẩm"),
+                y=[T("Tiền gốc"), T("Tiền lãi")],
+                color=[MAU_BIEU_DO, MAU_BIEU_DO_PHU],
+                height=280
+            )
 
     st.divider()
     st.subheader(T("So sánh lãi đơn và lãi kép"))
@@ -1423,6 +1506,26 @@ elif trang == "So sánh tiết kiệm":
         ("Tiền lãi kép", dinh_dang_tien(lai_kep)),
         ("Chênh lệch", dinh_dang_tien(lai_kep - lai_don))
     ])
+
+    # Biểu đồ đường so sánh Lãi đơn vs Lãi kép theo từng năm
+    if goc > 0:
+        so_buoc = max(2, int(so_nam))
+        ds_don = [quy_doi(goc + goc * lai_nam / 100 * (so_nam * i / so_buoc)) for i in range(so_buoc + 1)]
+        ds_kep = [quy_doi(goc * (1 + lai_nam / 100 / tan_suat) ** (tan_suat * so_nam * i / so_buoc)) for i in range(so_buoc + 1)]
+
+        with st.container(border=True):
+            st.markdown(
+                f'<div class="chart-title">{L("Tăng trưởng Lãi đơn vs Lãi kép theo thời gian", "Simple vs Compound growth over time")} ({MA_TIEN})</div>',
+                unsafe_allow_html=True
+            )
+            st.line_chart(
+                {
+                    L("Lãi đơn", "Simple interest"): ds_don,
+                    L("Lãi kép", "Compound interest"): ds_kep
+                },
+                color=[MAU_BIEU_DO_PHU, MAU_BIEU_DO],
+                height=280
+            )
 
 
 # ============================================================
@@ -1506,7 +1609,7 @@ elif trang == "Quy đổi ngoại tệ":
 
 
 # ============================================================
-# 14. BÁO CÁO TÀI CHÍNH
+# 14. BÁO CÁO TÀI CHÍNH (CÓ BIỂU ĐỒ TỔNG HỢP GỐC & LÃI)
 # ============================================================
 
 elif trang == "Báo cáo tài chính":
@@ -1534,6 +1637,24 @@ elif trang == "Báo cáo tài chính":
             })
 
     if bao_cao:
+        # Biểu đồ cột chồng Tiền gốc + Tiền lãi theo sản phẩm
+        with st.container(border=True):
+            st.markdown(
+                f'<div class="chart-title">{L("Tổng hợp Tiền gốc và Tiền lãi theo sản phẩm", "Principal & Interest by product")} ({MA_TIEN})</div>',
+                unsafe_allow_html=True
+            )
+            st.bar_chart(
+                {
+                    T("Sản phẩm"): [T(d["Sản phẩm"]) for d in bao_cao],
+                    T("Tiền gốc"): [quy_doi(d["Tiền gốc"]) for d in bao_cao],
+                    T("Tiền lãi"): [quy_doi(d["Tiền lãi"]) for d in bao_cao],
+                },
+                x=T("Sản phẩm"),
+                y=[T("Tiền gốc"), T("Tiền lãi")],
+                color=[MAU_BIEU_DO, MAU_BIEU_DO_PHU],
+                height=280
+            )
+
         bang = doi_bang(bao_cao, ["Tiền gốc", "Tiền lãi", "Tổng giá trị"])
         bang_du_lieu(bang)
         tai_csv(T("Tải báo cáo CSV"), bang, f"savora_bao_cao_{MA_TIEN}.csv")

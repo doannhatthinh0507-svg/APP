@@ -620,6 +620,11 @@ NGON_NGU = {
 CHI_SO_NN = {"en": 0, "zh": 1, "ja": 2, "ko": 3, "fr": 4, "es": 5}
 
 DICH = {
+    'Thời điểm góp tiền': ('Contribution timing', '存入时间', '積立のタイミング', '납입 시점', 'Moment du versement', 'Momento del aporte'),
+    'Góp cuối tháng': ('End of month', '月末存入', '月末に積立', '월말 납입', 'Fin de mois', 'Fin de mes'),
+    'Góp đầu tháng': ('Start of month', '月初存入', '月初に積立', '월초 납입', 'Début de mois', 'Inicio de mes'),
+    'Giả định mục tiêu': ('Projection assumptions: the expected return and monthly contribution stay fixed; interest compounds monthly (annual rate / 12). Return fluctuations and changing contributions are not simulated.', '预测假设：预期收益率和每月存入额固定不变；按月复利（年利率/12）。不模拟收益波动或存入额变化。', '予測の前提：想定利回りと毎月の積立額は一定、月次複利（年利/12）。利回りの変動や積立額の変化は考慮しません。', '예측 가정: 예상 수익률과 월 납입액은 고정이며 월 복리(연 이율/12)입니다. 수익률 변동과 납입액 변화는 반영하지 않습니다.', 'Hypothèses : rendement et versement mensuel constants, capitalisation mensuelle (taux annuel / 12). Les variations ne sont pas simulées.', 'Supuestos: rendimiento y aporte mensual constantes, capitalización mensual (tasa anual / 12). No se simulan variaciones.'),
+    'Công cụ quy đổi ngoại tệ mô phỏng': ('Simulated currency converter: rates are preset reference values or your own edits, not live market data.', '模拟货币换算工具：汇率为预设参考值或您自行修改的值，并非实时市场数据。', '模擬通貨換算ツール：レートは事前設定値または手動修正値であり、市場の実勢データではありません。', '모의 환율 계산기: 환율은 미리 설정한 참고값 또는 직접 수정한 값이며 실시간 시장 데이터가 아닙니다.', 'Convertisseur simulé : taux de référence prédéfinis ou modifiés par vous, pas des données de marché.', 'Conversor simulado: tasas de referencia predefinidas o editadas por usted, no datos de mercado.'),
     # Menu, Sidebar & Demo
     'Tổng quan': ('Overview', '总览', '概要', '개요', 'Aperçu', 'Resumen'),
     'Tiết kiệm có kỳ hạn': ('Term deposit', '定期存款', '定期預金', '정기예금', 'Dépôt à terme', 'Plazo fijo'),
@@ -953,6 +958,12 @@ def T(chuoi):
     if not isinstance(chuoi, str):
         return chuoi
     if nn == "vi":
+        if chuoi == "Giả định mục tiêu":
+            return ("Giả định dự báo: lợi suất kỳ vọng và khoản góp mỗi tháng không đổi; lãi nhập gốc hàng tháng "
+                    "(lãi suất năm / 12). Chưa mô phỏng biến động lợi suất hoặc khoản góp thay đổi theo thời gian.")
+        if chuoi == "Công cụ quy đổi ngoại tệ mô phỏng":
+            return ("Công cụ quy đổi ngoại tệ mô phỏng: tỷ giá là giá trị tham khảo cài sẵn hoặc do bạn tự sửa, "
+                    "không phải tỷ giá thị trường thực.")
         if chuoi == "Cảnh báo ngoại tệ":
             return "Lãi suất mẫu trong app là mô phỏng theo VND; thực tế tiền gửi USD tại Việt Nam có lãi suất 0%/năm."
         if chuoi == "Chân trang":
@@ -1481,7 +1492,8 @@ def tinh_khong_ky_han(tien_goc, lai_suat, ngay_bat_dau, so_thang,
     }
 
 
-def tinh_muc_tieu(muc_tieu, hien_tai, gui_hang_thang, lai_suat):
+def tinh_muc_tieu(muc_tieu, hien_tai, gui_hang_thang, lai_suat,
+                  thoi_diem_gop="Góp cuối tháng"):
     so_du = float(hien_tai)
     lai_thang = lai_suat / 100.0 / 12.0
     lich = []
@@ -1491,8 +1503,13 @@ def tinh_muc_tieu(muc_tieu, hien_tai, gui_hang_thang, lai_suat):
     while so_du < muc_tieu and thang < 1200:
         if gui_hang_thang == 0 and so_du * lai_thang == 0:
             break
-        tien_lai = so_du * lai_thang
-        so_du += tien_lai + gui_hang_thang
+        if thoi_diem_gop == "Góp đầu tháng":
+            so_du += gui_hang_thang          # khoản góp được tính lãi ngay trong tháng
+            tien_lai = so_du * lai_thang
+            so_du += tien_lai
+        else:
+            tien_lai = so_du * lai_thang     # khoản góp bắt đầu sinh lãi từ tháng sau
+            so_du += tien_lai + gui_hang_thang
         thang += 1
         lich.append({
             "Tháng": thang,
@@ -1506,6 +1523,7 @@ def tinh_muc_tieu(muc_tieu, hien_tai, gui_hang_thang, lai_suat):
     con_thieu = max(muc_tieu - hien_tai, 0.0)
     return {
         "muc_tieu": float(muc_tieu),
+        "thoi_diem_gop": thoi_diem_gop,
         "hien_tai": float(hien_tai),
         "hang_thang": float(gui_hang_thang),
         "lai_suat": float(lai_suat),
@@ -2770,6 +2788,11 @@ elif trang == "Mục tiêu tiết kiệm":
             lai_suat = st.number_input(
                 T("Lợi suất kỳ vọng (%/năm)"), min_value=0.0, max_value=100.0, value=5.0, step=0.1
             )
+            thoi_diem = st.selectbox(
+                T("Thời điểm góp tiền"), ["Góp cuối tháng", "Góp đầu tháng"],
+                format_func=T, key="mt_thoi_diem"
+            )
+        st.caption("ℹ️ " + T("Giả định mục tiêu"))
 
         if st.button(T("Lưu mục tiêu tiết kiệm"), type="primary"):
             if not ten_mt.strip():
@@ -2777,7 +2800,7 @@ elif trang == "Mục tiêu tiết kiệm":
             elif muc_tieu <= 0:
                 st.error(T("Mục tiêu phải lớn hơn 0."))
             else:
-                kq_mt = tinh_muc_tieu(muc_tieu, hien_tai, hang_thang, lai_suat)
+                kq_mt = tinh_muc_tieu(muc_tieu, hien_tai, hang_thang, lai_suat, thoi_diem)
                 kq_mt.update({"id": tao_id_moi(), "ten": ten_mt.strip()})
                 st.session_state.danh_sach_muc_tieu.append(kq_mt)
                 st.session_state.thong_bao_demo = "Đã thêm mục tiêu tiết kiệm!"
@@ -2805,7 +2828,7 @@ elif trang == "Mục tiêu tiết kiệm":
                         st.caption(
                             f"**{T('Số tiền đang có')}:** {dinh_dang_tien(mt['hien_tai'])} / {dinh_dang_tien(mt['muc_tieu'])}  \n"
                             f"**{T('Số tiền còn thiếu')}:** {dinh_dang_tien(mt['con_thieu'])} · "
-                            f"**{T('Thời gian dự kiến')}:** {T(str(mt['so_thang']) + ' tháng')}"
+                            f"**{T('Thời gian dự kiến')}:** {T(str(mt['so_thang']) + ' tháng') if mt['dat_muc_tieu'] else '—'}"
                         )
 
         st.divider()
@@ -2833,11 +2856,15 @@ elif trang == "Mục tiêu tiết kiệm":
         else:
             st.warning(T("Chưa thể đạt mục tiêu với kế hoạch này."))
 
+        st.caption(
+            f"**{T('Thời điểm góp tiền')}:** {T(kq.get('thoi_diem_gop', 'Góp cuối tháng'))} · "
+            f"**{T('Lợi suất kỳ vọng (%/năm)')}:** {kq['lai_suat']:.2f}%"
+        )
         the_chi_so([
             ("Mục tiêu", dinh_dang_tien(kq["muc_tieu"])),
             ("Số tiền còn thiếu", dinh_dang_tien(kq["con_thieu"])),
             ("Hoàn thành", f"{kq['phan_tram']:.1f}%"),
-            ("Thời gian dự kiến", T(f"{kq['so_thang']} tháng")),
+            ("Thời gian dự kiến", T(f"{kq['so_thang']} tháng") if kq["dat_muc_tieu"] else "—"),
         ])
 
         with st.container(border=True):
@@ -2869,6 +2896,7 @@ elif trang == "Mục tiêu tiết kiệm":
 elif trang == "Quy đổi ngoại tệ":
 
     st.title(T("Quy đổi ngoại tệ"))
+    st.warning(T("Công cụ quy đổi ngoại tệ mô phỏng"))
     st.info(T("Dùng tỷ giá mẫu tham khảo hoặc tỷ giá bạn đã sửa ở thanh bên."))
 
     bang_ty_gia = st.session_state.ty_gia

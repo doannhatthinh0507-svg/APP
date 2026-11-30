@@ -667,6 +667,7 @@ MAC_DINH_STATE = {
         "so_thang": 12
     },
     "ket_qua_khong_ky_han": None,
+    "kkh_can_tinh_lai": False,    # Đánh dấu kết quả KKH cũ chưa cập nhật
     "ket_qua_so_sanh": None,
     "danh_sach_muc_tieu": [],     # Nhiều mục tiêu tiết kiệm
     "ty_gia": {m: t["ty_gia"] for m, t in NGOAI_TE.items()},
@@ -714,6 +715,14 @@ DICH = {
     'Công cụ quy đổi ngoại tệ mô phỏng': ('Simulated currency converter: rates are preset reference values or your own edits, not live market data.', '模拟货币换算工具：汇率为预设参考值或您自行修改的值，并非实时市场数据。', '模擬通貨換算ツール：レートは事前設定値または手動修正値であり、市場の実勢データではありません。', '모의 환율 계산기: 환율은 미리 설정한 참고값 또는 직접 수정한 값이며 실시간 시장 데이터가 아닙니다.', 'Convertisseur simulé : taux de référence prédéfinis ou modifiés par vous, pas des données de marché.', 'Conversor simulado: tasas de referencia predefinidas o editadas por usted, no datos de mercado.'),
     'Đóng chế độ xem trước': ('Close preview', '关闭预览', 'プレビューを閉じる', '미리보기 닫기', 'Fermer l’aperçu', 'Cerrar vista previa'),
     'Đang xem trước (chưa lưu vào danh sách sổ)': ('Preview mode (not yet saved to portfolio)', '预览模式（尚未保存到存单列表）', 'プレビュー中（まだ口座一覧に保存されていません）', '미리보기 모드 (아직 통장 목록에 저장되지 않음)', 'Mode aperçu (non encore enregistré)', 'Vista previa (aún no guardada)'),
+    'Thông số đã thay đổi. Vui lòng tính toán lại để cập nhật kết quả.': (
+        'Parameters have changed. Please recalculate to update the results.',
+        '参数已更改，请重新计算以更新结果。',
+        '条件が変更されました。結果を更新するには再計算してください。',
+        '조건이 변경되었습니다. 결과를 업데이트하려면 다시 계산해 주세요.',
+        'Les paramètres ont changé. Veuillez recalculer pour mettre à jour les résultats.',
+        'Los parámetros han cambiado. Vuelva a calcular para actualizar los resultados.'
+    ),
     'giao dịch đang nằm ngoài thời gian mô phỏng mới và sẽ không được tính.': (
         'transaction(s) are outside the new simulation period and will be excluded.',
         '笔交易超出新的模拟时间范围，将不参与计算。',
@@ -1719,8 +1728,8 @@ def tong_hop_dong_thoi_gian(danh_sach_so, kkh):
 
 
 def dong_bo_kkh():
-    """Tự động tính lại tài khoản không kỳ hạn sau khi thêm/sửa/xóa giao dịch."""
-    if st.session_state.ket_qua_khong_ky_han is None:
+    """Chỉ tự động đồng bộ sau giao dịch nếu thông số hiện tại đang khớp kết quả."""
+    if st.session_state.ket_qua_khong_ky_han is None or st.session_state.kkh_can_tinh_lai:
         return None
     ts = st.session_state.kkh_tham_so
     try:
@@ -1751,7 +1760,7 @@ def kiem_tra_giao_dich(danh_sach):
 def xoa_o_nhap_kkh():
     """Xóa toàn bộ ô nhập không kỳ hạn để đọc lại từ kkh_tham_so."""
     for k in list(st.session_state.keys()):
-        if str(k).startswith("kkh_") and k != "kkh_tham_so":
+        if str(k).startswith("kkh_") and k not in ("kkh_tham_so", "kkh_can_tinh_lai"):
             del st.session_state[k]
 
 
@@ -1816,6 +1825,7 @@ def nap_du_lieu_mau():
     st.session_state.ket_qua_khong_ky_han = tinh_khong_ky_han(
         50_000_000.0, 0.5, ngay_kkh, 12, gd_mau, doi_lai_mau
     )
+    st.session_state.kkh_can_tinh_lai = False
 
     st.session_state.ket_qua_so_sanh = {
         "goc": 100_000_000.0,
@@ -1841,6 +1851,7 @@ def dat_lai_du_lieu():
     st.session_state.giao_dich = []
     st.session_state.thay_doi_lai_suat = []
     st.session_state.ket_qua_khong_ky_han = None
+    st.session_state.kkh_can_tinh_lai = False
     st.session_state.ket_qua_so_sanh = None
     st.session_state.danh_sach_muc_tieu = []
     st.session_state.hien_so_du = False
@@ -1952,7 +1963,7 @@ if MA_TIEN != "VND":
 if trang == "Tổng quan":
 
     ds_so = st.session_state.danh_sach_so
-    kkh = st.session_state.ket_qua_khong_ky_han
+    kkh = None if st.session_state.kkh_can_tinh_lai else st.session_state.ket_qua_khong_ky_han
     ds_mt = st.session_state.danh_sach_muc_tieu
     th = tong_hop_danh_muc(ds_so, kkh, ds_mt)
 
@@ -1966,6 +1977,12 @@ if trang == "Tổng quan":
     with col_toggle:
         st.write("")
         hien = st.toggle(T("Hiện số dư"), key="hien_so_du")
+
+    if st.session_state.kkh_can_tinh_lai:
+        st.warning(
+            f"**{T('Tiết kiệm không kỳ hạn')}:** "
+            f"{T('Thông số đã thay đổi. Vui lòng tính toán lại để cập nhật kết quả.')}"
+        )
 
     def an_hien(so_vnd):
         return dinh_dang_tien(so_vnd) if hien else "••••••••"
@@ -2334,7 +2351,6 @@ elif trang == "Tiết kiệm có kỳ hạn":
         ngay_min = kq_hien_thi["ngay_bat_dau"]
         ngay_max = max(ngay_min, kq_hien_thi["ngay_dao_han"] - timedelta(days=1))
         ngay_rut_mac_dinh = min(ngay_min + timedelta(days=30), ngay_max)
-        # Gắn ngày min/max vào key để tránh lỗi StreamlitValueBelowMinError khi đổi ngày xem trước
         khoa_rut = f"{kq_hien_thi['id']}_{ngay_min}_{ngay_max}"
 
         with a:
@@ -2375,7 +2391,7 @@ elif trang == "Tiết kiệm có kỳ hạn":
 
 
 # ============================================================
-# 10. TIẾT KIỆM KHÔNG KỲ HẠN (SỬA/XÓA GIAO DỊCH + SỐ DƯ SAU GD)
+# 10. TIẾT KIỆM KHÔNG KỲ HẠN (ĐÁNH DẤU CHƯA CẬP NHẬT KHI ĐỔI THÔNG SỐ)
 # ============================================================
 
 elif trang == "Tiết kiệm không kỳ hạn":
@@ -2409,9 +2425,22 @@ elif trang == "Tiết kiệm không kỳ hạn":
         "ngay_bat_dau": ngay_gui,
         "so_thang": int(so_thang),
     }
+
+    # Đối chiếu thông số hiện tại với kết quả đã tính để đánh dấu chưa cập nhật
+    kq_cu = st.session_state.ket_qua_khong_ky_han
+    if kq_cu is not None:
+        st.session_state.kkh_can_tinh_lai = (
+            tien_goc <= 0
+            or abs(kq_cu["tien_goc"] - float(tien_goc)) > 0.5
+            or abs(kq_cu["lai_suat"] - float(lai_suat)) > 1e-9
+            or kq_cu["ngay_bat_dau"] != ngay_gui
+            or int(kq_cu["so_thang"]) != int(so_thang)
+        )
+    else:
+        st.session_state.kkh_can_tinh_lai = False
+
     ngay_ket_thuc = them_thang(ngay_gui, int(so_thang))
 
-    # Cảnh báo nếu có giao dịch cũ nằm ngoài khoảng thời gian mô phỏng vừa thay đổi
     gd_ngoai_khoang = [
         gd for gd in st.session_state.giao_dich
         if not (ngay_gui <= gd["ngay"] < ngay_ket_thuc)
@@ -2461,7 +2490,7 @@ elif trang == "Tiết kiệm không kỳ hạn":
 
     if st.session_state.giao_dich:
         kq_tam = st.session_state.ket_qua_khong_ky_han
-        if kq_tam and kq_tam["lich_gd_chi_tiet"]:
+        if kq_tam and not st.session_state.kkh_can_tinh_lai and kq_tam["lich_gd_chi_tiet"]:
             bang_du_lieu([{
                 "Ngày": gd["ngay"].strftime("%d/%m/%Y"),
                 "Loại giao dịch": ("+ " if gd["loai"] == "Gửi tiền" else "− ") + T(gd["loai"]),
@@ -2586,12 +2615,17 @@ elif trang == "Tiết kiệm không kỳ hạn":
                     tien_goc, lai_suat, ngay_gui, int(so_thang),
                     st.session_state.giao_dich, st.session_state.thay_doi_lai_suat
                 )
+                st.session_state.kkh_can_tinh_lai = False
+                st.rerun()
             except ValueError as loi:
                 st.session_state.ket_qua_khong_ky_han = None
+                st.session_state.kkh_can_tinh_lai = False
                 st.error(str(loi))
 
     kq = st.session_state.ket_qua_khong_ky_han
-    if kq:
+    if st.session_state.kkh_can_tinh_lai:
+        st.warning(T("Thông số đã thay đổi. Vui lòng tính toán lại để cập nhật kết quả."))
+    elif kq:
         st.subheader(T("Kết quả tiết kiệm"))
         the_chi_so([
             ("Vốn gốc ròng", dinh_dang_tien(kq["von_goc_rong"])),
@@ -3021,8 +3055,14 @@ elif trang == "Báo cáo tài chính":
 
     st.title(T("Báo cáo tài chính"))
 
+    if st.session_state.kkh_can_tinh_lai:
+        st.warning(
+            f"**{T('Tiết kiệm không kỳ hạn')}:** "
+            f"{T('Thông số đã thay đổi. Vui lòng tính toán lại để cập nhật kết quả.')}"
+        )
+
     ds_so = st.session_state.danh_sach_so
-    kkh = st.session_state.ket_qua_khong_ky_han
+    kkh = None if st.session_state.kkh_can_tinh_lai else st.session_state.ket_qua_khong_ky_han
     ds_mt = st.session_state.danh_sach_muc_tieu
     th = tong_hop_danh_muc(ds_so, kkh, ds_mt)
 

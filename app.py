@@ -522,6 +522,20 @@ section[data-testid="stMain"] .stButton button[kind="primary"] p,
         font-size: 16.5px;
     }
 }
+/* Mọi ô/nút nền xanh: chữ và biểu tượng luôn màu trắng */
+html body .stApp button[data-testid^="stBaseButton-primary"],
+html body .stApp button[kind^="primary"],
+html body .stApp [class*="st-key-demo_load_sb"] button {
+    background: #15803D !important;
+    border-color: #15803D !important;
+}
+html body .stApp button[data-testid^="stBaseButton-primary"] *,
+html body .stApp button[kind^="primary"] *,
+html body .stApp [class*="st-key-demo_load_sb"] button *,
+html body .stApp .hero-balance * {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
 </style>
 """, unsafe_allow_html=True)
 

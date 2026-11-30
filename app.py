@@ -2,7 +2,7 @@ import streamlit as st
 import csv
 import io
 import html
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from calendar import monthrange
 
 # ============================================================
@@ -1321,6 +1321,7 @@ def tinh_rut_truoc_han(so_tiet_kiem, ngay_rut, lai_suat_rut):
         "lai_rut": lai_rut_duoc_huong,
         "lai_bi_giam": lai_bi_giam,
         "tong_nhan": tong_nhan_lai,
+        "lai_da_tra": lai_da_tra,
     }
 
 
@@ -1411,6 +1412,8 @@ def tinh_khong_ky_han(tien_goc, lai_suat, ngay_bat_dau, so_thang,
             da_cong = lai_tich_luy
             so_du += lai_tich_luy
             lai_tich_luy = 0.0
+
+        if chot_lai or gd_trong_ngay:
             chuoi_thoi_gian.append((ngay, so_du))
 
         t = thang_th.setdefault(
@@ -1502,6 +1505,11 @@ def tinh_muc_tieu(muc_tieu, hien_tai, gui_hang_thang, lai_suat):
     }
 
 
+def moc_thoi_gian(d):
+    """Đổi date thành datetime để biểu đồ dùng trục thời gian đúng tỷ lệ."""
+    return datetime(d.year, d.month, d.day)
+
+
 def tong_hop_danh_muc(danh_sach_so, kkh, danh_sach_muc_tieu):
     """
     Tổng hợp số liệu Dashboard và Báo cáo đảm bảo:
@@ -1589,7 +1597,7 @@ def tong_hop_dong_thoi_gian(danh_sach_so, kkh):
             tong_tai_ngay += gia_tri_tai_d
         ds_gia_tri.append(quy_doi(tong_tai_ngay))
 
-    return [d.isoformat() for d in ds_ngay], ds_gia_tri
+    return [moc_thoi_gian(d) for d in ds_ngay], ds_gia_tri
 
 
 def dong_bo_kkh():
@@ -1861,7 +1869,7 @@ if trang == "Tổng quan":
                 <div class="hero-status">{T("Trạng thái")}: {T("Đang hoạt động")}</div>
                 <div class="hero-amount">{an_hien(th["tong_gia_tri_tiet_kiem"])}</div>
                 <div class="hero-sub-row">
-                    <div>🏦 {T("Số dư thực tế còn trong sổ")}: <b>{an_hien(th["tong_so_du_trong_so"])}</b></div>
+                    <div>🏦 {T("Số dư dự kiến")}: <b>{an_hien(th["tong_so_du_trong_so"])}</b></div>
                     <div>💵 {T("Lãi đã nhận định kỳ")}: <b>{an_hien(th["lai_da_nhan_ngoai"])}</b></div>
                 </div>
             </div>
@@ -1901,7 +1909,7 @@ if trang == "Tổng quan":
     with r1[1]:
         st.markdown(ve_the_tong_quan("📈", "Tổng tiền lãi", an_hien(th["tong_lai"])), unsafe_allow_html=True)
     with r1[2]:
-        st.markdown(ve_the_tong_quan("🏦", "Số dư thực tế còn trong sổ", an_hien(th["tong_so_du_trong_so"])), unsafe_allow_html=True)
+        st.markdown(ve_the_tong_quan("🏦", "Số dư dự kiến", an_hien(th["tong_so_du_trong_so"])), unsafe_allow_html=True)
 
     r2 = st.columns(3, gap="medium")
     with r2[0]:
@@ -1945,12 +1953,12 @@ if trang == "Tổng quan":
         with col_c1:
             with st.container(border=True):
                 st.markdown(
-                    f'<div class="chart-title">{T("Biểu đồ biến động số dư")} ({MA_TIEN})</div>',
+                    f'<div class="chart-title">{T("Biểu đồ biến động số dư")} — {T("Số dư dự kiến")} ({MA_TIEN})</div>',
                     unsafe_allow_html=True
                 )
                 moc_ngay, gia_tri_moc = tong_hop_dong_thoi_gian(ds_so, kkh)
                 cot_x = T("Mốc thời gian")
-                cot_y = f"{T('Số dư còn trong sổ')} ({MA_TIEN})"
+                cot_y = f"{T('Số dư dự kiến')} ({MA_TIEN})"
                 st.area_chart(
                     {cot_x: moc_ngay, cot_y: gia_tri_moc},
                     x=cot_x,
@@ -2203,7 +2211,7 @@ elif trang == "Tiết kiệm có kỳ hạn":
             cot_y = f"{T('Tổng giá trị')} ({MA_TIEN})"
             st.line_chart(
                 {
-                    cot_x: [d.isoformat() for d, _, _ in kq_hien_thi["chuoi_thoi_gian"]],
+                    cot_x: [moc_thoi_gian(d) for d, _, _ in kq_hien_thi["chuoi_thoi_gian"]],
                     cot_y: [quy_doi(tong_val) for _, _, tong_val in kq_hien_thi["chuoi_thoi_gian"]],
                 },
                 x=cot_x,
@@ -2248,6 +2256,14 @@ elif trang == "Tiết kiệm có kỳ hạn":
             ("Lãi rút trước hạn", dinh_dang_tien(kq_rut["lai_rut"])),
             ("Tổng tiền nhận lại", dinh_dang_tien(kq_rut["tong_nhan"])),
         ])
+        if kq_hien_thi["cach_tra_lai"] == "Nhận lãi hàng tháng":
+            # Đối chiếu: Gốc + Lãi rút trước hạn - Lãi đã trả = Tổng tiền nhận lại
+            st.markdown(
+                f"**{T('Tiền gốc')}** {dinh_dang_tien(kq_rut['tien_goc'])} "
+                f"+ **{T('Lãi rút trước hạn')}** {dinh_dang_tien(kq_rut['lai_rut'])} "
+                f"− **{T('Lãi đã nhận định kỳ')}** {dinh_dang_tien(kq_rut['lai_da_tra'])} "
+                f"= **{T('Tổng tiền nhận lại')}** {dinh_dang_tien(kq_rut['tong_nhan'])}"
+            )
         st.info(
             f"ℹ️ **{T('Lãi bị giảm so với lãi gốc')}:** {dinh_dang_tien(kq_rut['lai_bi_giam'])}. "
             f"{T('Giải thích rút trước hạn')}"
@@ -2482,7 +2498,7 @@ elif trang == "Tiết kiệm không kỳ hạn":
             cot_y = f"{T('Số dư')} ({MA_TIEN})"
             st.line_chart(
                 {
-                    cot_x: [d.isoformat() for d, _ in kq["chuoi_thoi_gian"]],
+                    cot_x: [moc_thoi_gian(d) for d, _ in kq["chuoi_thoi_gian"]],
                     cot_y: [quy_doi(v) for _, v in kq["chuoi_thoi_gian"]],
                 },
                 x=cot_x,
@@ -2652,6 +2668,22 @@ elif trang == "So sánh tiết kiệm":
                 y=[T("Tiền gốc"), T("Tiền lãi")],
                 color=[MAU_BIEU_DO, MAU_BIEU_DO_PHU],
                 height=270
+            )
+
+        with st.container(border=True):
+            st.markdown(
+                f'<div class="chart-title">{T("Tiền lãi")} ({MA_TIEN})</div>',
+                unsafe_allow_html=True
+            )
+            st.bar_chart(
+                {
+                    T("Sản phẩm"): [T("Tiết kiệm có kỳ hạn"), T("Tiết kiệm không kỳ hạn")],
+                    T("Tiền lãi"): [quy_doi(ss["ckh"]["tong_lai"]), quy_doi(ss["kkh"]["tong_lai"])],
+                },
+                x=T("Sản phẩm"),
+                y=T("Tiền lãi"),
+                color=MAU_BIEU_DO,
+                height=230
             )
 
     st.divider()
@@ -2906,7 +2938,7 @@ elif trang == "Báo cáo tài chính":
         the_chi_so([
             ("Tổng tiền gốc", dinh_dang_tien(th["tong_goc"])),
             ("Tổng tiền lãi", dinh_dang_tien(th["tong_lai"])),
-            ("Số dư thực tế còn trong sổ", dinh_dang_tien(th["tong_so_du_trong_so"])),
+            ("Số dư dự kiến", dinh_dang_tien(th["tong_so_du_trong_so"])),
             ("Lãi đã nhận định kỳ", dinh_dang_tien(th["lai_da_nhan_ngoai"])),
         ])
 
@@ -2937,7 +2969,7 @@ elif trang == "Báo cáo tài chính":
                 )
                 moc_ngay, gia_tri_moc = tong_hop_dong_thoi_gian(ds_so, kkh)
                 cot_x = T("Mốc thời gian")
-                cot_y = f"{T('Số dư còn trong sổ')} ({MA_TIEN})"
+                cot_y = f"{T('Số dư dự kiến')} ({MA_TIEN})"
                 st.area_chart(
                     {cot_x: moc_ngay, cot_y: gia_tri_moc},
                     x=cot_x,

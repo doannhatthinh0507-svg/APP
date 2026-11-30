@@ -12,7 +12,7 @@ from calendar import monthrange
 
 st.set_page_config(
     page_title="SAVORA 5.0 | Ngân hàng số mô phỏng",
-    page_icon="💎",
+    page_icon=":material/diamond:",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -538,6 +538,63 @@ html body .stApp .hero-balance * {
 }
 </style>
 """, unsafe_allow_html=True)
+
+# ============================================================
+# ICON LUCIDE (outline, một màu) - tải từ CDN, cần có Internet
+# ============================================================
+LUCIDE_URL = "https://unpkg.com/lucide-static@0.468.0/icons/{}.svg"
+TEN_ICON = [
+    "gem", "panel-left", "house", "layers", "landmark", "calendar-days",
+    "chart-no-axes-column-increasing", "target", "arrow-left-right", "file-chart-column",
+    "database", "refresh-cw", "languages", "coins", "percent", "wallet",
+    "folder", "arrow-right-left", "file-text", "sparkles",
+]
+MA_TRANG = {
+    "Tổng quan": ("tongquan", "house"),
+    "Tiết kiệm có kỳ hạn": ("ckh", "layers"),
+    "Tiết kiệm không kỳ hạn": ("kkh", "landmark"),
+    "Lịch đáo hạn": ("daohan", "calendar-days"),
+    "So sánh tiết kiệm": ("sosanh", "chart-no-axes-column-increasing"),
+    "Mục tiêu tiết kiệm": ("muctieu", "target"),
+    "Quy đổi ngoại tệ": ("ngoaite", "arrow-left-right"),
+    "Báo cáo tài chính": ("baocao", "file-chart-column"),
+}
+
+
+def icon(ten, co):
+    return f'<span class="lc lc-{ten}" style="width:{co}px;height:{co}px" aria-hidden="true"></span>'
+
+
+def tao_css_icon():
+    css = [f':root {{ --lc-{t}: url("{LUCIDE_URL.format(t)}"); }} .lc-{t} {{ --i: var(--lc-{t}); }}'
+           for t in TEN_ICON]
+    css.append(""".lc, [class*="st-key-"] button::before, .st-key-ngon_ngu label::before {
+        display: inline-block; flex: 0 0 auto; background-color: currentColor;
+        -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
+    }
+    .lc { vertical-align: -3px; }""")
+
+    def nut(khoa, ten, co, mau):
+        css.append(f'html body .stApp [class*="st-key-{khoa}"] button::before {{ content: ""; '
+                   f'--i: var(--lc-{ten}); width: {co}px; height: {co}px; '
+                   f'margin-right: 8px; background-color: {mau}; }}')
+
+    for ma, ten in MA_TRANG.values():
+        nut(f"nav_item_{ma}", ten, 17, "#475569")
+        nut(f"nav_active_{ma}", ten, 17, "#166534")
+        nut(f"tat_{ma}", ten, 21, "#15803D")
+    nut("demo_load_sb", "database", 17, "#FFFFFF")
+    nut("demo_load_ov", "database", 17, "#FFFFFF")
+    nut("demo_load_mat", "database", 17, "#FFFFFF")
+    nut("demo_reset_sb", "refresh-cw", 17, "#475569")
+    css.append('[class*="st-key-nav_"] button > div { width: auto !important; }')
+    css.append('.st-key-ngon_ngu label::before { content: ""; --i: var(--lc-languages); '
+               'width: 16px; height: 16px; margin-right: 6px; color: #475569; }')
+    css.append('.nav-title { display: flex; align-items: center; gap: 8px; }')
+    return "<style>" + "\n".join(css) + "</style>"
+
+
+st.markdown(tao_css_icon(), unsafe_allow_html=True)
 
 MAU_BIEU_DO = "#15803D"
 MAU_BIEU_DO_PHU = "#86EFAC"
@@ -1114,7 +1171,7 @@ def nhap_tien(nhan, mac_dinh_vnd, khoa, cho_phep_0=False, chinh_xac=False):
     )
     so_goc = phan_tich_so(gia_tri)
     if so_goc is None or (so_goc <= 0 and not cho_phep_0):
-        st.caption(f"⚠️ {T('Vui lòng nhập số tiền hợp lệ lớn hơn 0 (chỉ dùng chữ số và dấu . hoặc ,).')}")
+        st.caption(f"{T('Vui lòng nhập số tiền hợp lệ lớn hơn 0 (chỉ dùng chữ số và dấu . hoặc ,).')}")
         return 0.0
 
     so = round(so_goc, NGOAI_TE[MA_TIEN]["le"])
@@ -1187,7 +1244,7 @@ def ve_the_tong_quan(bieu_tuong, nhan, gia_tri, phu=""):
     return (
         '<div class="stat-card">'
         '<div class="stat-left">'
-        f'<div class="stat-icon">{bieu_tuong}</div>'
+        f'<div class="stat-icon">{icon(bieu_tuong, 23)}</div>'
         '<div>'
         f'<div class="stat-label">{T(nhan)}</div>'
         f'<div class="stat-value">{gia_tri}</div>'
@@ -1762,23 +1819,9 @@ def dat_lai_du_lieu():
 # 7. THANH ĐIỀU HƯỚNG (SIDEBAR NAVIGATION KHÔNG RADIO BUTTON)
 # ============================================================
 
-LOGO_SVG = """
-<svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="16" y="1" width="21" height="21" rx="4.5" transform="rotate(45 16 1)" fill="#15803D"/>
-  <path d="M16 7.5L18.1 13.9L24.5 16L18.1 18.1L16 24.5L13.9 18.1L7.5 16L13.9 13.9L16 7.5Z" fill="#FFFFFF"/>
-</svg>
-"""
+LOGO_SVG = f'<span style="color:#15803D;display:flex">{icon("gem", 26)}</span>'
 
-DANH_SACH_MENU = [
-    ("Tổng quan", ":material/bar_chart:"),
-    ("Tiết kiệm có kỳ hạn", ":material/account_balance_wallet:"),
-    ("Tiết kiệm không kỳ hạn", ":material/account_balance:"),
-    ("Lịch đáo hạn", ":material/event_upcoming:"),
-    ("So sánh tiết kiệm", ":material/swap_horiz:"),
-    ("Mục tiêu tiết kiệm", ":material/track_changes:"),
-    ("Quy đổi ngoại tệ", ":material/currency_exchange:"),
-    ("Báo cáo tài chính", ":material/monitoring:"),
-]
+DANH_SACH_MENU = list(MA_TRANG)
 
 with st.sidebar:
     st.markdown(
@@ -1790,18 +1833,17 @@ with st.sidebar:
     )
 
     st.markdown(
-        f'<div class="nav-section-header"><span>📁 &nbsp;{T("Danh mục")}</span><span>⌃</span></div>',
+        f'<div class="nav-section-header"><span class="nav-title">{icon("panel-left", 17)}{T("Danh mục")}</span><span>⌃</span></div>',
         unsafe_allow_html=True
     )
 
     with st.container(border=True):
-        for ten_muc, bieu_tuong in DANH_SACH_MENU:
+        for ten_muc in DANH_SACH_MENU:
             dang_chon = (st.session_state.trang == ten_muc)
             tien_to = "nav_active_" if dang_chon else "nav_item_"
             st.button(
                 T(ten_muc),
-                icon=bieu_tuong,
-                key=f"{tien_to}{ten_muc}",
+                key=f"{tien_to}{MA_TRANG[ten_muc][0]}",
                 on_click=chon_trang,
                 args=(ten_muc,),
                 use_container_width=True
@@ -1810,19 +1852,17 @@ with st.sidebar:
     st.divider()
 
     st.markdown(
-        f'<div class="nav-section-header"><span>✨ &nbsp;{T("Chế độ demo")}</span></div>',
+        f'<div class="nav-section-header"><span class="nav-title">{icon("sparkles", 17)}{T("Chế độ demo")}</span></div>',
         unsafe_allow_html=True
     )
     st.button(
         T("Nạp dữ liệu mẫu"),
-        icon=":material/auto_awesome:",
         key="demo_load_sb",
         on_click=nap_du_lieu_mau,
         use_container_width=True
     )
     st.button(
         T("Đặt lại dữ liệu"),
-        icon=":material/restart_alt:",
         key="demo_reset_sb",
         on_click=dat_lai_du_lieu,
         use_container_width=True
@@ -1850,7 +1890,7 @@ with st.sidebar:
         st.caption(T("Tỷ giá tham khảo (mô phỏng), không kết nối trực tuyến."))
 
     st.selectbox(
-        "🌐 Language / Ngôn ngữ",
+        "Language / Ngôn ngữ",
         list(NGON_NGU.keys()),
         key="ngon_ngu",
         format_func=lambda ma: NGON_NGU[ma]
@@ -1858,7 +1898,7 @@ with st.sidebar:
     st.caption(T("Phiên bản SAVORA 5.0"))
 
 if st.session_state.thong_bao_demo:
-    st.toast(T(st.session_state.thong_bao_demo), icon="✨")
+    st.toast(T(st.session_state.thong_bao_demo))
     st.session_state.thong_bao_demo = None
 
 trang = st.session_state.trang
@@ -1881,7 +1921,7 @@ if trang == "Tổng quan":
     col_head, col_toggle = st.columns([4, 1.3])
     with col_head:
         st.markdown(
-            f'<div class="greeting-sub">👋 {T("Chào mừng trở lại,")}</div>'
+            f'<div class="greeting-sub">{T("Chào mừng trở lại,")}</div>'
             f'<div class="greeting-title">{T("Tài khoản mô phỏng SAVORA")}</div>',
             unsafe_allow_html=True
         )
@@ -1901,8 +1941,8 @@ if trang == "Tổng quan":
                 <div class="hero-status">{T("Trạng thái")}: {T("Đang hoạt động")}</div>
                 <div class="hero-amount">{an_hien(th["tong_gia_tri_tiet_kiem"])}</div>
                 <div class="hero-sub-row">
-                    <div>🏦 {T("Số dư dự kiến")}: <b>{an_hien(th["tong_so_du_trong_so"])}</b></div>
-                    <div>💵 {T("Lãi đã nhận định kỳ")}: <b>{an_hien(th["lai_da_nhan_ngoai"])}</b></div>
+                    <div>{icon("wallet", 16)} {T("Số dư dự kiến")}: <b>{an_hien(th["tong_so_du_trong_so"])}</b></div>
+                    <div>{icon("percent", 16)} {T("Lãi đã nhận định kỳ")}: <b>{an_hien(th["lai_da_nhan_ngoai"])}</b></div>
                 </div>
             </div>
             <svg class="hero-svg-bg" viewBox="0 0 400 160" preserveAspectRatio="none">
@@ -1923,7 +1963,7 @@ if trang == "Tổng quan":
         col_al, col_al_btn = st.columns([4, 1.3])
         with col_al:
             ten_cac_so = ", ".join(T(s["ten_so"]) for s in th["so_sap_dao_han"])
-            st.warning(f"⏰ **{T('Cảnh báo đáo hạn')}:** {T('Có sổ tiết kiệm sắp đáo hạn trong 30 ngày tới')} ({ten_cac_so}).")
+            st.warning(f"**{T('Cảnh báo đáo hạn')}:** {T('Có sổ tiết kiệm sắp đáo hạn trong 30 ngày tới')} ({ten_cac_so}).")
         with col_al_btn:
             st.button(
                 T("Xem lịch đáo hạn"),
@@ -1937,20 +1977,20 @@ if trang == "Tổng quan":
     st.markdown(f'<div class="section-title">{T("Tổng quan tài chính")}</div>', unsafe_allow_html=True)
     r1 = st.columns(3, gap="medium")
     with r1[0]:
-        st.markdown(ve_the_tong_quan("💼", "Tổng tiền gốc", an_hien(th["tong_goc"])), unsafe_allow_html=True)
+        st.markdown(ve_the_tong_quan("coins", "Tổng tiền gốc", an_hien(th["tong_goc"])), unsafe_allow_html=True)
     with r1[1]:
-        st.markdown(ve_the_tong_quan("📈", "Tổng tiền lãi", an_hien(th["tong_lai"])), unsafe_allow_html=True)
+        st.markdown(ve_the_tong_quan("percent", "Tổng tiền lãi", an_hien(th["tong_lai"])), unsafe_allow_html=True)
     with r1[2]:
-        st.markdown(ve_the_tong_quan("🏦", "Số dư dự kiến", an_hien(th["tong_so_du_trong_so"])), unsafe_allow_html=True)
+        st.markdown(ve_the_tong_quan("wallet", "Số dư dự kiến", an_hien(th["tong_so_du_trong_so"])), unsafe_allow_html=True)
 
     r2 = st.columns(3, gap="medium")
     with r2[0]:
-        st.markdown(ve_the_tong_quan("📒", "Sổ tiết kiệm mô phỏng", str(th["so_luong_so"])), unsafe_allow_html=True)
+        st.markdown(ve_the_tong_quan("folder", "Sổ tiết kiệm mô phỏng", str(th["so_luong_so"])), unsafe_allow_html=True)
     with r2[1]:
-        st.markdown(ve_the_tong_quan("🔄", "Tổng số giao dịch", str(len(st.session_state.giao_dich))), unsafe_allow_html=True)
+        st.markdown(ve_the_tong_quan("arrow-right-left", "Tổng số giao dịch", str(len(st.session_state.giao_dich))), unsafe_allow_html=True)
     with r2[2]:
         st.markdown(
-            ve_the_tong_quan("🎯", "Tiến độ mục tiêu tiết kiệm", f"{th['tien_do_mt']:.1f}%",
+            ve_the_tong_quan("target", "Tiến độ mục tiêu tiết kiệm", f"{th['tien_do_mt']:.1f}%",
                              f"{len(ds_mt)} {T('Mục tiêu')}" if ds_mt else ""),
             unsafe_allow_html=True
         )
@@ -1958,20 +1998,15 @@ if trang == "Tổng quan":
     # Chức năng ưa thích (Grid 3x2)
     st.markdown(f'<div class="section-title">{T("Chức năng ưa thích")}</div>', unsafe_allow_html=True)
     loi_tat = [
-        (":material/account_balance_wallet:", "Tiết kiệm có kỳ hạn"),
-        (":material/account_balance:", "Tiết kiệm không kỳ hạn"),
-        (":material/event_upcoming:", "Lịch đáo hạn"),
-        (":material/swap_horiz:", "So sánh tiết kiệm"),
-        (":material/track_changes:", "Mục tiêu tiết kiệm"),
-        (":material/monitoring:", "Báo cáo tài chính"),
+        "Tiết kiệm có kỳ hạn", "Tiết kiệm không kỳ hạn", "Lịch đáo hạn",
+        "So sánh tiết kiệm", "Mục tiêu tiết kiệm", "Báo cáo tài chính",
     ]
     for dau in (0, 3):
         cols = st.columns(3, gap="medium")
-        for cot, (bieu_tuong, ten) in zip(cols, loi_tat[dau:dau + 3]):
+        for cot, ten in zip(cols, loi_tat[dau:dau + 3]):
             cot.button(
                 T(ten),
-                icon=bieu_tuong,
-                key=f"tat_{ten}",
+                key=f"tat_{MA_TRANG[ten][0]}",
                 on_click=chon_trang,
                 args=(ten,),
                 use_container_width=True
@@ -2022,7 +2057,6 @@ if trang == "Tổng quan":
             st.caption(T("Hãy mô phỏng hoặc nạp dữ liệu mẫu để xem biểu đồ phân tích tài sản tại đây."))
             st.button(
                 T("Nạp dữ liệu mẫu"),
-                icon=":material/auto_awesome:",
                 key="demo_load_ov",
                 type="primary",
                 on_click=nap_du_lieu_mau
@@ -2034,7 +2068,7 @@ if trang == "Tổng quan":
         moi_nhat = sorted(kkh["lich_gd_chi_tiet"], key=lambda x: x["ngay"], reverse=True)[:8]
         bang_du_lieu([{
             "Ngày giao dịch": gd["ngay"].strftime("%d/%m/%Y"),
-            "Loại giao dịch": ("🟢 " if gd["loai"] == "Gửi tiền" else "🔴 ") + T(gd["loai"]),
+            "Loại giao dịch": ("+ " if gd["loai"] == "Gửi tiền" else "− ") + T(gd["loai"]),
             "Số tiền": dinh_dang_tien(gd["so_tien"]),
             "Số dư sau giao dịch": dinh_dang_tien(gd["so_du_sau"])
         } for gd in moi_nhat])
@@ -2042,12 +2076,12 @@ if trang == "Tổng quan":
         moi_nhat = sorted(st.session_state.giao_dich, key=lambda x: x["ngay"], reverse=True)[:8]
         bang_du_lieu([{
             "Ngày giao dịch": gd["ngay"].strftime("%d/%m/%Y"),
-            "Loại giao dịch": ("🟢 " if gd["loai"] == "Gửi tiền" else "🔴 ") + T(gd["loai"]),
+            "Loại giao dịch": ("+ " if gd["loai"] == "Gửi tiền" else "− ") + T(gd["loai"]),
             "Số tiền": dinh_dang_tien(gd["so_tien"])
         } for gd in moi_nhat])
     else:
         st.markdown(
-            f'<div class="empty-box"><div class="empty-icon">📄</div>'
+            f'<div class="empty-box"><div class="empty-icon">{icon("file-text", 30)}</div>'
             f'<div class="empty-text">{T("Bạn chưa có giao dịch nào.")}</div></div>',
             unsafe_allow_html=True
         )
@@ -2226,12 +2260,12 @@ elif trang == "Tiết kiệm có kỳ hạn":
             ("Tổng giá trị nhận", dinh_dang_tien(kq_hien_thi["tong_nhan"])),
         ])
         st.success(
-            f"📅 **{T('Ngày đáo hạn')}:** {kq_hien_thi['ngay_dao_han'].strftime('%d/%m/%Y')} · "
+            f"**{T('Ngày đáo hạn')}:** {kq_hien_thi['ngay_dao_han'].strftime('%d/%m/%Y')} · "
             f"**{T('Trạng thái')}:** {T(tt_so)}"
         )
 
         if kq_hien_thi["cach_tra_lai"] == "Nhận lãi hàng tháng":
-            st.info(f"💵 **{T('Lãi đã nhận định kỳ')}:** {dinh_dang_tien(kq_hien_thi['lai_da_nhan_ngoai'])}")
+            st.info(f"**{T('Lãi đã nhận định kỳ')}:** {dinh_dang_tien(kq_hien_thi['lai_da_nhan_ngoai'])}")
 
         # Biểu đồ đúng mốc ngày và thống nhất giá trị với bảng
         with st.container(border=True):
@@ -2297,7 +2331,7 @@ elif trang == "Tiết kiệm có kỳ hạn":
                 f"= **{T('Tổng tiền nhận lại')}** {dinh_dang_tien(kq_rut['tong_nhan'])}"
             )
         st.info(
-            f"ℹ️ **{T('Lãi bị giảm so với lãi gốc')}:** {dinh_dang_tien(kq_rut['lai_bi_giam'])}. "
+            f"**{T('Lãi bị giảm so với lãi gốc')}:** {dinh_dang_tien(kq_rut['lai_bi_giam'])}. "
             f"{T('Giải thích rút trước hạn')}"
         )
         if kq_hien_thi["cach_tra_lai"] == "Nhận lãi hàng tháng":
@@ -2385,14 +2419,14 @@ elif trang == "Tiết kiệm không kỳ hạn":
         if kq_tam and kq_tam["lich_gd_chi_tiet"]:
             bang_du_lieu([{
                 "Ngày": gd["ngay"].strftime("%d/%m/%Y"),
-                "Loại giao dịch": ("🟢 " if gd["loai"] == "Gửi tiền" else "🔴 ") + T(gd["loai"]),
+                "Loại giao dịch": ("+ " if gd["loai"] == "Gửi tiền" else "− ") + T(gd["loai"]),
                 "Số tiền": dinh_dang_tien(gd["so_tien"]),
                 "Số dư sau giao dịch": dinh_dang_tien(gd["so_du_sau"])
             } for gd in kq_tam["lich_gd_chi_tiet"]])
         else:
             bang_du_lieu([{
                 "Ngày": gd["ngay"].strftime("%d/%m/%Y"),
-                "Loại giao dịch": ("🟢 " if gd["loai"] == "Gửi tiền" else "🔴 ") + T(gd["loai"]),
+                "Loại giao dịch": ("+ " if gd["loai"] == "Gửi tiền" else "− ") + T(gd["loai"]),
                 "Số tiền": dinh_dang_tien(gd["so_tien"]),
             } for gd in sorted(st.session_state.giao_dich, key=lambda x: x["ngay"])])
 
@@ -2566,7 +2600,7 @@ elif trang == "Lịch đáo hạn":
         st.info(T("Chưa có sổ tiết kiệm nào được lưu."))
         st.button(
             T("Nạp dữ liệu mẫu"),
-            icon=":material/auto_awesome:",
+            key="demo_load_mat",
             type="primary",
             on_click=nap_du_lieu_mau
         )
@@ -2584,7 +2618,7 @@ elif trang == "Lịch đáo hạn":
 
         if sap_dh:
             ten_sap_dh = ", ".join(T(s["ten_so"]) for s in sap_dh)
-            st.warning(f"⏰ **{T('Cảnh báo đáo hạn')}:** {T('Có sổ tiết kiệm sắp đáo hạn trong 30 ngày tới')} ({ten_sap_dh}).")
+            st.warning(f"**{T('Cảnh báo đáo hạn')}:** {T('Có sổ tiết kiệm sắp đáo hạn trong 30 ngày tới')} ({ten_sap_dh}).")
 
         bo_loc = st.selectbox(
             T("Lọc theo trạng thái"),
@@ -2792,7 +2826,7 @@ elif trang == "Mục tiêu tiết kiệm":
                 T("Thời điểm góp tiền"), ["Góp cuối tháng", "Góp đầu tháng"],
                 format_func=T, key="mt_thoi_diem"
             )
-        st.caption("ℹ️ " + T("Giả định mục tiêu"))
+        st.caption(T("Giả định mục tiêu"))
 
         if st.button(T("Lưu mục tiêu tiết kiệm"), type="primary"):
             if not ten_mt.strip():
@@ -2819,7 +2853,7 @@ elif trang == "Mục tiêu tiết kiệm":
                     with st.container(border=True):
                         st.markdown(
                             f'<div class="goal-header">'
-                            f'<span class="goal-name">🎯 {html.escape(T(mt["ten"]))}</span>'
+                            f'<span class="goal-name">{html.escape(T(mt["ten"]))}</span>'
                             f'<span class="goal-pct">{mt["phan_tram"]:.1f}%</span>'
                             f'</div>',
                             unsafe_allow_html=True
@@ -3071,4 +3105,4 @@ elif trang == "Báo cáo tài chính":
 # ============================================================
 
 st.divider()
-st.caption(f"💎 {T('Chân trang')}")
+st.caption(f"{T('Chân trang')}")

@@ -1158,22 +1158,23 @@ def the_chi_so(danh_sach):
 
 def ve_the_tong_quan(bieu_tuong, nhan, gia_tri, phu=""):
     phu_html = f'<div class="stat-sub">{phu}</div>' if phu else ""
-    return f"""
-    <div class="stat-card">
-        <div class="stat-left">
-            <div class="stat-icon">{bieu_tuong}</div>
-            <div>
-                <div class="stat-label">{T(nhan)}</div>
-                <div class="stat-value">{gia_tri}</div>
-                {phu_html}
-            </div>
-        </div>
-        <svg width="56" height="28" viewBox="0 0 64 32" fill="none">
-            <path d="M2 26 C14 26, 18 14, 30 18 C42 22, 48 6, 62 8"
-                  stroke="#15803D" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-        </svg>
-    </div>
-    """
+    # Ghép thành một chuỗi liền: dòng trống + thụt đầu dòng sẽ bị Markdown hiểu là khối code
+    return (
+        '<div class="stat-card">'
+        '<div class="stat-left">'
+        f'<div class="stat-icon">{bieu_tuong}</div>'
+        '<div>'
+        f'<div class="stat-label">{T(nhan)}</div>'
+        f'<div class="stat-value">{gia_tri}</div>'
+        f'{phu_html}'
+        '</div>'
+        '</div>'
+        '<svg width="56" height="28" viewBox="0 0 64 32" fill="none">'
+        '<path d="M2 26 C14 26, 18 14, 30 18 C42 22, 48 6, 62 8" '
+        'stroke="#15803D" stroke-width="2" stroke-linecap="round" opacity="0.5"/>'
+        '</svg>'
+        '</div>'
+    )
 
 
 def chon_trang(ten_trang):

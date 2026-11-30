@@ -43,7 +43,7 @@ header[data-testid="stHeader"] {
     padding: 2.2rem 2.5rem 3.5rem 2.5rem;
 }
 
-/* Sidebar cố định 270px, thu gọn lề ngang để chữ danh mục luôn trên 1 dòng */
+/* Sidebar cố định 270px */
 section[data-testid="stSidebar"] {
     background-color: #FFFFFF;
     border-right: 1px solid #E2E8F0;
@@ -78,7 +78,7 @@ section[data-testid="stSidebar"] > div {
     padding-left: 4px;
 }
 
-/* Tiêu đề nhóm Danh mục trong Sidebar */
+/* Tiêu đề nhóm trong Sidebar */
 .nav-section-header {
     display: flex;
     align-items: center;
@@ -165,6 +165,42 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] > 
     font-weight: 700 !important;
 }
 
+/* Nút Demo ở Sidebar */
+[class*="st-key-demo_load_sb"] button {
+    background-color: #15803D !important;
+    border: 1px solid #15803D !important;
+    border-radius: 10px !important;
+    min-height: 38px !important;
+    white-space: nowrap !important;
+}
+[class*="st-key-demo_load_sb"] button:hover {
+    background-color: #166534 !important;
+    border-color: #166534 !important;
+}
+[class*="st-key-demo_load_sb"] button p,
+[class*="st-key-demo_load_sb"] button span {
+    color: #FFFFFF !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+}
+[class*="st-key-demo_reset_sb"] button {
+    background-color: #FFFFFF !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 10px !important;
+    min-height: 38px !important;
+    white-space: nowrap !important;
+}
+[class*="st-key-demo_reset_sb"] button:hover {
+    background-color: #F8FAFC !important;
+    border-color: #94A3B8 !important;
+}
+[class*="st-key-demo_reset_sb"] button p,
+[class*="st-key-demo_reset_sb"] button span {
+    color: #334155 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+}
+
 /* Tiêu đề & chữ khu vực nội dung chính */
 h1, h2, h3, h4 {
     color: #0F172A !important;
@@ -195,11 +231,15 @@ h1, h2, h3, h4 {
     margin-bottom: 16px;
 }
 
-/* Card, Form & Container có viền ở nội dung chính */
+/* Card, Form & Container có viền ở nội dung chính (hỗ trợ cả Streamlit cũ & mới) */
 section.main [data-testid="stMetric"],
+section[data-testid="stMain"] [data-testid="stMetric"],
 section.main [data-testid="stForm"],
+section[data-testid="stMain"] [data-testid="stForm"],
 section.main [data-testid="stExpander"],
-section.main [data-testid="stVerticalBlockBorderWrapper"] {
+section[data-testid="stMain"] [data-testid="stExpander"],
+section.main [data-testid="stVerticalBlockBorderWrapper"],
+section[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] {
     background: #FFFFFF;
     border: 1px solid #E2E8F0 !important;
     border-radius: 14px !important;
@@ -229,6 +269,7 @@ section.main [data-testid="stVerticalBlockBorderWrapper"] {
 
 /* Nút bấm chuẩn ở nội dung chính */
 section.main .stButton button,
+section[data-testid="stMain"] .stButton button,
 .stDownloadButton button,
 .stFormSubmitButton button {
     background: #FFFFFF;
@@ -237,12 +278,15 @@ section.main .stButton button,
     transition: all 0.18s ease;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
 }
-section.main .stButton button:hover, .stDownloadButton button:hover {
+section.main .stButton button:hover,
+section[data-testid="stMain"] .stButton button:hover,
+.stDownloadButton button:hover {
     border-color: #15803D;
     background: #F8FAFC;
     transform: translateY(-1px);
 }
 section.main .stButton button p,
+section[data-testid="stMain"] .stButton button p,
 .stDownloadButton button p,
 .stFormSubmitButton button p {
     color: #0F172A !important;
@@ -250,15 +294,19 @@ section.main .stButton button p,
     font-size: 14px;
 }
 section.main .stButton button[kind="primary"],
+section[data-testid="stMain"] .stButton button[kind="primary"],
 .stFormSubmitButton button[kind="primary"] {
     background: #15803D;
     border-color: #15803D;
 }
-section.main .stButton button[kind="primary"]:hover {
+section.main .stButton button[kind="primary"]:hover,
+section[data-testid="stMain"] .stButton button[kind="primary"]:hover {
     background: #166534;
     border-color: #166534;
 }
-section.main .stButton button[kind="primary"] p {
+section.main .stButton button[kind="primary"] p,
+section[data-testid="stMain"] .stButton button[kind="primary"] p,
+.stFormSubmitButton button[kind="primary"] p {
     color: #FFFFFF !important;
 }
 
@@ -448,6 +496,8 @@ NGOAI_TE = {
 for khoa, gia_tri in {
     "trang": "Tổng quan",
     "ngon_ngu": "vi",
+    "hien_so_du": False,
+    "thong_bao_demo": None,
     "giao_dich": [],
     "thay_doi_lai_suat": [],
     "ket_qua_co_ky_han": None,
@@ -481,7 +531,7 @@ NGON_NGU = {
 CHI_SO_NN = {"en": 0, "zh": 1, "ja": 2, "ko": 3, "fr": 4, "es": 5}
 
 DICH = {
-    # Menu & Sidebar
+    # Menu, Sidebar & Demo
     'Tổng quan': ('Overview', '总览', '概要', '개요', 'Aperçu', 'Resumen'),
     'Tiết kiệm có kỳ hạn': ('Term deposit', '定期存款', '定期預金', '정기예금', 'Dépôt à terme', 'Plazo fijo'),
     'Tiết kiệm không kỳ hạn': ('Demand deposit', '活期存款', '普通預金', '자유입출금', 'Dépôt à vue', 'A la vista'),
@@ -490,6 +540,11 @@ DICH = {
     'Quy đổi ngoại tệ': ('Currency converter', '货币换算', '通貨換算', '환율 계산', 'Devises', 'Conversor divisas'),
     'Báo cáo tài chính': ('Financial report', '财务报表', '財務レポート', '재무 보고서', 'Rapport financier', 'Informe financiero'),
     'Danh mục': ('Categories', '菜单目录', 'メニュー', '카테고리', 'Catégories', 'Categorías'),
+    'Chế độ demo': ('Demo mode', '演示模式', 'デモモード', '데모 모드', 'Mode démo', 'Modo demo'),
+    'Nạp dữ liệu mẫu': ('Load sample data', '加载示例数据', 'サンプルを読込', '샘플 데이터 로드', 'Charger exemples', 'Cargar datos demo'),
+    'Đặt lại dữ liệu': ('Reset data', '重置数据', 'データをリセット', '데이터 초기화', 'Réinitialiser', 'Restablecer datos'),
+    'Đã nạp dữ liệu mẫu thành công!': ('Sample data loaded!', '示例数据加载成功！', 'サンプルデータを読み込みました！', '샘플 데이터를 불러왔습니다!', 'Données d’exemple chargées !', '¡Datos de muestra cargados!'),
+    'Đã đặt lại toàn bộ dữ liệu.': ('All data has been reset.', '已重置所有数据。', 'すべてのデータをリセットしました。', '모든 데이터가 초기화되었습니다.', 'Toutes les données ont été réinitialisées.', 'Todos los datos se han restablecido.'),
     'Loại tiền tệ': ('Currency', '货币单位', '通貨', '통화', 'Devise', 'Moneda'),
     'Nền tảng quản lý tài chính cá nhân': ('Personal finance platform', '个人理财管理平台', '個人資産管理プラットフォーム', '개인 재무 관리 플랫폼', 'Gestion financière personnelle', 'Gestión financiera personal'),
     'Tỷ giá mẫu, không cập nhật tự động.': ('Sample rate, not updated automatically.', '参考汇率，不会自动更新。', '参考レートであり、自動更新されません。', '샘플 환율이며 자동 업데이트되지 않습니다.', 'Taux indicatif, non mis à jour automatiquement.', 'Tasa de muestra, no se actualiza automáticamente.'),
@@ -1111,7 +1166,7 @@ def tinh_khong_ky_han(tien_goc, lai_suat, ngay_bat_dau, so_thang,
 
 
 # ============================================================
-# 6. MÁY TÍNH MỤC TIÊU TIẾT KIỆM
+# 6. MÁY TÍNH MỤC TIÊU & HÀM NẠP / ĐẶT LẠI DỮ LIỆU DEMO
 # ============================================================
 
 def tinh_muc_tieu(muc_tieu, hien_tai, gui_hang_thang, lai_suat):
@@ -1134,6 +1189,50 @@ def tinh_muc_tieu(muc_tieu, hien_tai, gui_hang_thang, lai_suat):
     return {"muc_tieu": muc_tieu, "hien_tai": hien_tai,
             "dat_muc_tieu": so_du >= muc_tieu, "so_thang": thang,
             "so_du": so_du, "lich": lich, "bieu_do": bieu_do}
+
+
+def nap_du_lieu_mau():
+    """Nạp sẵn dữ liệu mô phỏng đầy đủ để thuyết trình nhanh."""
+    hom_nay = date.today()
+    giao_dich_mau = [
+        {"ngay": hom_nay + timedelta(days=15), "loai": "Gửi tiền", "so_tien": 15_000_000},
+        {"ngay": hom_nay + timedelta(days=45), "loai": "Gửi tiền", "so_tien": 10_000_000},
+        {"ngay": hom_nay + timedelta(days=75), "loai": "Rút tiền", "so_tien": 8_000_000},
+        {"ngay": hom_nay + timedelta(days=120), "loai": "Gửi tiền", "so_tien": 20_000_000},
+        {"ngay": hom_nay + timedelta(days=165), "loai": "Rút tiền", "so_tien": 5_000_000},
+    ]
+    doi_lai_mau = [
+        {"ngay": hom_nay + timedelta(days=90), "lai_suat": 0.75},
+    ]
+
+    st.session_state.giao_dich = giao_dich_mau
+    st.session_state.thay_doi_lai_suat = doi_lai_mau
+    st.session_state.ket_qua_co_ky_han = tinh_co_ky_han(
+        150_000_000, 5.5, hom_nay, 12, "Tái tục cả gốc và lãi", "Hàng tháng"
+    )
+    st.session_state.ket_qua_khong_ky_han = tinh_khong_ky_han(
+        50_000_000, 0.5, hom_nay, 12, giao_dich_mau, doi_lai_mau
+    )
+    st.session_state.ket_qua_so_sanh = {
+        "goc": 100_000_000,
+        "ckh": tinh_co_ky_han(100_000_000, 5.5, hom_nay, 12, "Nhận lãi cuối kỳ", "Hàng tháng"),
+        "kkh": tinh_khong_ky_han(100_000_000, 0.5, hom_nay, 12, [], []),
+    }
+    st.session_state.ket_qua_muc_tieu = tinh_muc_tieu(250_000_000, 60_000_000, 6_000_000, 5.5)
+    st.session_state.hien_so_du = True
+    st.session_state.thong_bao_demo = "Đã nạp dữ liệu mẫu thành công!"
+
+
+def dat_lai_du_lieu():
+    """Xóa toàn bộ dữ liệu mô phỏng về trạng thái ban đầu."""
+    st.session_state.giao_dich = []
+    st.session_state.thay_doi_lai_suat = []
+    st.session_state.ket_qua_co_ky_han = None
+    st.session_state.ket_qua_khong_ky_han = None
+    st.session_state.ket_qua_so_sanh = None
+    st.session_state.ket_qua_muc_tieu = None
+    st.session_state.hien_so_du = False
+    st.session_state.thong_bao_demo = "Đã đặt lại toàn bộ dữ liệu."
 
 
 # ============================================================
@@ -1185,6 +1284,28 @@ with st.sidebar:
 
     st.divider()
 
+    # Khu vực điều khiển nhanh cho buổi thuyết trình
+    st.markdown(
+        f'<div class="nav-section-header"><span>✨ &nbsp;{T("Chế độ demo")}</span></div>',
+        unsafe_allow_html=True
+    )
+    st.button(
+        T("Nạp dữ liệu mẫu"),
+        icon=":material/auto_awesome:",
+        key="demo_load_sb",
+        on_click=nap_du_lieu_mau,
+        use_container_width=True
+    )
+    st.button(
+        T("Đặt lại dữ liệu"),
+        icon=":material/restart_alt:",
+        key="demo_reset_sb",
+        on_click=dat_lai_du_lieu,
+        use_container_width=True
+    )
+
+    st.divider()
+
     MA_TIEN = st.selectbox(
         T("Loại tiền tệ"),
         list(NGOAI_TE),
@@ -1210,6 +1331,11 @@ with st.sidebar:
         format_func=lambda ma: NGON_NGU[ma]
     )
     st.caption(T("Phiên bản SAVORA 4.3"))
+
+# Hiện thông báo nhanh khi bấm Nạp mẫu / Đặt lại
+if st.session_state.thong_bao_demo:
+    st.toast(T(st.session_state.thong_bao_demo), icon="✨")
+    st.session_state.thong_bao_demo = None
 
 trang = st.session_state.trang
 
@@ -1350,6 +1476,13 @@ if trang == "Tổng quan":
     else:
         with st.container(border=True):
             st.caption(T("Hãy mô phỏng ít nhất một khoản Tiết kiệm có kỳ hạn hoặc Không kỳ hạn để xem biểu đồ phân tích tài sản tại đây."))
+            st.button(
+                T("Nạp dữ liệu mẫu"),
+                icon=":material/auto_awesome:",
+                key="demo_load_ov",
+                type="primary",
+                on_click=nap_du_lieu_mau
+            )
 
     st.markdown(f'<div class="section-title">{T("Lịch sử giao dịch gần đây")}</div>', unsafe_allow_html=True)
 

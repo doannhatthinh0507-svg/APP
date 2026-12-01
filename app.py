@@ -130,6 +130,66 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] > 
     gap: 2px !important;
 }
 
+/* Nhãn phân khu nhẹ trong Sidebar */
+.nav-group-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #94A3B8;
+    padding: 8px 6px 4px 6px;
+}
+
+/* Nhóm danh mục xổ ra / rút vào trong Sidebar (st.expander) */
+section[data-testid="stSidebar"] [data-testid="stExpander"] {
+    background-color: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    margin-bottom: 4px !important;
+    overflow: hidden;
+}
+section[data-testid="stSidebar"] [data-testid="stExpander"] details {
+    border: none !important;
+}
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary {
+    padding: 8px 10px !important;
+    min-height: 38px !important;
+    background-color: transparent !important;
+    transition: background-color 0.15s ease;
+}
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary:hover {
+    background-color: #EEF2F6 !important;
+}
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary p {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #1E293B !important;
+    margin: 0 !important;
+}
+section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] {
+    padding: 2px 6px 8px 6px !important;
+}
+section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] > div {
+    gap: 2px !important;
+}
+
+/* Tóm tắt cài đặt hiện tại ở chân Sidebar */
+.sidebar-meta-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    margin-top: 4px;
+}
+
 /* Sidebar Navigation: Chống xuống hàng tuyệt đối (nowrap) */
 [class*="st-key-nav_item_"] button,
 [class*="st-key-nav_active_"] button {
@@ -913,6 +973,10 @@ DICH = {
     'Quy đổi ngoại tệ': ('Currency converter', '货币换算', '通貨換算', '환율 계산', 'Devises', 'Conversor divisas'),
     'Báo cáo tài chính': ('Financial report', '财务报表', '財務レポート', '재무 보고서', 'Rapport financier', 'Informe financiero'),
     'Danh mục': ('Categories', '菜单目录', 'メニュー', '카테고리', 'Catégories', 'Categorías'),
+    'Sản phẩm tiết kiệm': ('Savings products', '储蓄产品', '預金商品', '저축 상품', 'Produits d’épargne', 'Productos de ahorro'),
+    'Kế hoạch & Phân tích': ('Planning & Analysis', '规划与分析', '計画・分析', '계획 및 분석', 'Planification & Analyse', 'Planificación y análisis'),
+    'Công cụ & Báo cáo': ('Tools & Reports', '工具与报表', 'ツール・レポート', '도구 및 보고서', 'Outils & Rapports', 'Herramientas e informes'),
+    'Cài đặt': ('Settings', '设置', '設定', '설정', 'Paramètres', 'Configuración'),
     'Chế độ demo': ('Demo mode', '演示模式', 'デモモード', '데모 모드', 'Mode démo', 'Modo demo'),
     'Nạp dữ liệu mẫu': ('Load sample data', '加载示例数据', 'サンプルを読込', '샘플 데이터 로드', 'Charger exemples', 'Cargar datos demo'),
     'Đặt lại dữ liệu': ('Reset data', '重置数据', 'データをリセット', '데이터 초기화', 'Réinitialiser', 'Restablecer datos'),
@@ -2492,7 +2556,24 @@ def dat_lai_du_lieu():
 # ============================================================
 
 LOGO_SVG = f'<span style="color:#15803D;display:flex">{icon("gem", 26)}</span>'
-DANH_SACH_MENU = list(MA_TRANG)
+NHOM_DANH_MUC = [
+    ("Sản phẩm tiết kiệm", ["Tiết kiệm có kỳ hạn", "Tiết kiệm tích lũy", "Tiết kiệm không kỳ hạn"], True),
+    ("Kế hoạch & Phân tích", ["Mục tiêu tiết kiệm", "Lịch đáo hạn", "So sánh tiết kiệm"], False),
+    ("Công cụ & Báo cáo", ["Quy đổi ngoại tệ", "Báo cáo tài chính"], False),
+]
+
+
+def ve_nut_menu(ten_muc):
+    dang_chon = (st.session_state.trang == ten_muc)
+    tien_to = "nav_active_" if dang_chon else "nav_item_"
+    st.button(
+        T(ten_muc),
+        key=f"{tien_to}{MA_TRANG[ten_muc][0]}",
+        on_click=chon_trang,
+        args=(ten_muc,),
+        use_container_width=True
+    )
+
 
 with st.sidebar:
     st.markdown(
@@ -2503,27 +2584,22 @@ with st.sidebar:
         unsafe_allow_html=True
     )
 
+    with st.container(border=True):
+        ve_nut_menu("Tổng quan")
+
     st.markdown(
-        f'<div class="nav-section-header"><span class="nav-title">{icon("panel-left", 17)}{T("Danh mục")}</span><span>⌃</span></div>',
+        f'<div class="nav-group-label">{T("Danh mục")}</div>',
         unsafe_allow_html=True
     )
 
-    with st.container(border=True):
-        for ten_muc in DANH_SACH_MENU:
-            dang_chon = (st.session_state.trang == ten_muc)
-            tien_to = "nav_active_" if dang_chon else "nav_item_"
-            st.button(
-                T(ten_muc),
-                key=f"{tien_to}{MA_TRANG[ten_muc][0]}",
-                on_click=chon_trang,
-                args=(ten_muc,),
-                use_container_width=True
-            )
-
-    st.divider()
+    for ten_nhom, ds_muc, mo_mac_dinh in NHOM_DANH_MUC:
+        mo_san = mo_mac_dinh or (st.session_state.trang in ds_muc)
+        with st.expander(T(ten_nhom), expanded=mo_san):
+            for ten_muc in ds_muc:
+                ve_nut_menu(ten_muc)
 
     st.markdown(
-        f'<div class="nav-section-header"><span class="nav-title">{icon("sparkles", 17)}{T("Chế độ demo")}</span></div>',
+        f'<div class="nav-group-label">{T("Chế độ demo")}</div>',
         unsafe_allow_html=True
     )
     st.button(
@@ -2540,45 +2616,55 @@ with st.sidebar:
     )
 
     st.divider()
-
-    MA_TIEN = st.selectbox(
-        T("Loại tiền tệ"),
-        list(NGOAI_TE),
-        format_func=lambda m: f"{m} - {T(NGOAI_TE[m]['ten'])}",
-        key="ma_tien"
-    )
-
-    if st.session_state.get("_ma_tien_truoc") != MA_TIEN:
-        st.session_state["_ma_tien_truoc"] = MA_TIEN
-        xoa_o_nhap_tien_kkh()
-
-    if MA_TIEN != "VND":
-        if f"ty_gia_{MA_TIEN}" not in st.session_state:
-            st.session_state[f"ty_gia_{MA_TIEN}"] = st.session_state.ty_gia[MA_TIEN]
-        TY_GIA = st.number_input(
-            f"{T('Tỷ giá')}: 1 {MA_TIEN} = ? VND",
-            min_value=0.01,
-            step=1.0,
-            key=f"ty_gia_{MA_TIEN}"
+    mo_cai_dat = (st.session_state.get("ma_tien", "VND") != "VND")
+    with st.expander(T("Cài đặt"), expanded=mo_cai_dat):
+        MA_TIEN = st.selectbox(
+            T("Loại tiền tệ"),
+            list(NGOAI_TE),
+            format_func=lambda m: f"{m} - {T(NGOAI_TE[m]['ten'])}",
+            key="ma_tien"
         )
-        if TY_GIA != st.session_state.ty_gia[MA_TIEN]:
-            st.session_state.ty_gia[MA_TIEN] = TY_GIA
+
+        if st.session_state.get("_ma_tien_truoc") != MA_TIEN:
+            st.session_state["_ma_tien_truoc"] = MA_TIEN
             xoa_o_nhap_tien_kkh()
-        st.caption(T("Tỷ giá tham khảo (mô phỏng), không kết nối trực tuyến."))
 
-    st.number_input(
-        T("Lạm phát giả định (%/năm)"),
-        min_value=0.0,
-        max_value=50.0,
-        step=0.1,
-        key="lam_phat_gia_dinh"
-    )
+        if MA_TIEN != "VND":
+            if f"ty_gia_{MA_TIEN}" not in st.session_state:
+                st.session_state[f"ty_gia_{MA_TIEN}"] = st.session_state.ty_gia[MA_TIEN]
+            TY_GIA = st.number_input(
+                f"{T('Tỷ giá')}: 1 {MA_TIEN} = ? VND",
+                min_value=0.01,
+                step=1.0,
+                key=f"ty_gia_{MA_TIEN}"
+            )
+            if TY_GIA != st.session_state.ty_gia[MA_TIEN]:
+                st.session_state.ty_gia[MA_TIEN] = TY_GIA
+                xoa_o_nhap_tien_kkh()
+            st.caption(T("Tỷ giá tham khảo (mô phỏng), không kết nối trực tuyến."))
 
-    st.selectbox(
-        "Language / Ngôn ngữ",
-        list(NGON_NGU.keys()),
-        key="ngon_ngu",
-        format_func=lambda ma: NGON_NGU[ma]
+        st.number_input(
+            T("Lạm phát giả định (%/năm)"),
+            min_value=0.0,
+            max_value=50.0,
+            step=0.1,
+            key="lam_phat_gia_dinh"
+        )
+
+        st.selectbox(
+            "Language / Ngôn ngữ",
+            list(NGON_NGU.keys()),
+            key="ngon_ngu",
+            format_func=lambda ma: NGON_NGU[ma]
+        )
+
+    co_nn = NGON_NGU[st.session_state.ngon_ngu].split()[0]
+    st.markdown(
+        f'<div class="sidebar-meta-pill">'
+        f'<span>{MA_TIEN}</span><span>·</span>'
+        f'<span>{float(st.session_state.lam_phat_gia_dinh):.1f}%</span><span>·</span>'
+        f'<span>{co_nn}</span></div>',
+        unsafe_allow_html=True
     )
     st.caption(T("Phiên bản SAVORA 5.0"))
 

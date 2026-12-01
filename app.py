@@ -1,5 +1,4 @@
-Skip to main content
-Conversation Log
+
 import streamlit as st
 import csv
 import io

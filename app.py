@@ -1,3 +1,5 @@
+Skip to main content
+Conversation Log
 import streamlit as st
 import csv
 import io
@@ -3190,3 +3192,114 @@ elif trang == "Báo cáo tài chính":
 
 st.divider()
 st.caption(f"{T('Chân trang')}")
+
+
+Đang chạy kiểm thử tổng hợp (9 trang × 7 ngôn ngữ × 3 loại tiền tệ) cho mã nguồn nâng cấp...
+
+Đã hoàn tất nâng cấp ứng dụng SAVORA 5.0 trong 1 file duy nhất savora_app.py (chỉ sử dụng streamlit và thư viện chuẩn Python, đầy đủ 7 ngôn ngữ và 9 loại tiền tệ).
+
+Các cải tiến & tính năng đã bổ sung
+
+Nâng cấp giao diện (UI/UX Fintech)
+
+Tổ chức trang bằng Tabs (st.tabs) gọn gàng, giảm cuộn dài ở các trang: Tiết kiệm có kỳ hạn, Tiết kiệm không kỳ hạn, Tiết kiệm tích lũy, So sánh tiết kiệm, Mục tiêu tiết kiệm và Báo cáo tài chính.
+Nút chọn nhanh mệnh giá (Preset Chips) tích hợp trong nhap_tien và nhan_chip_tien, tự động quy đổi mốc đẹp theo đơn vị tiền tệ đang chọn (VND, USD, JPY, ...).
+Badge trạng thái màu (badge_trang_thai): xanh lá (Đang hoạt động / Đã đạt mục tiêu / Lãi suất thực dương), cam (Sắp đáo hạn), xám (Đã đáo hạn), đỏ dịu (Lãi suất thực âm).
+Thẻ sổ trực quan dạng Passbook Card (ve_the_so_co_ky_han, ve_the_so_tich_luy) kèm thanh tiến độ kỳ hạn và số ngày còn lại.
+
+Chỉnh sửa trực tiếp Sổ tiết kiệm & Mục tiêu (không cần xóa tạo lại)
+
+Chỉnh sửa trực tiếp toàn bộ thông số của Sổ có kỳ hạn, Sổ tiết kiệm tích lũy và Mục tiêu tiết kiệm ngay trên tab quản lý (giữ nguyên ID, tự động tính lại số liệu và xóa cache ô nhập khi đổi ngoại tệ).
+Thêm tiện ích Nạp thêm nhanh vào mục tiêu trên tab Tổng quan mục tiêu để cộng dồn tiến độ ngay lập tức.
+
+Lạm phát & Lãi suất thực (Công thức Fisher)
+
+Cài đặt tinh_lam_phat và suc_mua_sau_lam_phat với tỷ lệ lạm phát giả định tùy chỉnh ở thanh bên (Lạm phát giả định (%/năm)).
+Tab chuyên biệt Lạm phát & Lãi suất thực trong So sánh tiết kiệm hiển thị lãi suất thực Fisher, giá trị danh nghĩa vs sức mua quy đổi hiện tại, phần hao hụt do lạm phát, cảnh báo khi lãi suất thực âm và biểu đồ so sánh theo thời gian.
+Hiển thị ước tính Sức mua quy đổi hiện tại trong chi tiết Sổ có kỳ hạn, Sổ tích lũy và Mục tiêu tiết kiệm.
+
+Tiết kiệm tích lũy gửi góp (DCA) & Chiến lược Bậc thang kỳ hạn (CD Ladder)
+
+Trang mới Tiết kiệm tích lũy (tinh_tich_luy): mô phỏng gửi góp đều đặn hàng tháng theo cơ sở ngày thực tế / 365 (hỗ trợ Góp đầu tháng / Góp cuối tháng), biểu đồ Vốn góp lũy kế vs Lãi lũy kế, lịch gửi góp chi tiết, đồng bộ đầy đủ với Tổng quan, Lịch đáo hạn, Báo cáo tài chính và Nạp dữ liệu mẫu (nap_du_lieu_mau).
+Tab Bậc thang kỳ hạn (CD Ladder) (tinh_bac_thang_ky_han): chia đều vốn qua các kỳ hạn tự chọn, tính lãi suất trung bình gia quyền, mức tăng lãi so với kỳ hạn ngắn nhất, biểu đồ dòng tiền đáo hạn và nút Tạo toàn bộ sổ bậc thang vào danh mục chỉ với 1 lần nhấn.
+Kết quả kiểm thử
+Biên dịch cú pháp (py_compile) và kiểm tra thư viện: chỉ dùng streamlit + thư viện chuẩn Python (calendar, csv, datetime, html, io, urllib).
+Kiểm tra toàn bộ 346 khóa dịch trong DICH và 23 icon SVG: đầy đủ cả 7 ngôn ngữ, không thiếu nhãn hay icon.
+Kiểm thử bảo toàn kế toán (Tổng gốc + Tổng lãi == Tổng giá trị tích lũy) cho danh mục gồm cả Có kỳ hạn + Tích lũy + Không kỳ hạn, cùng 189 lượt chạy qua 9 trang × 7 ngôn ngữ × 3 loại tiền tệ (VND, USD, JPY): 0 lỗi, 0 trùng key widget.
+
+Bạn có thể tải file savora_app.py về máy và chạy bằng lệnh:
+
+bash
+streamlit run savora_app.py
+import streamlit as st
+import csv
+import io
+import html
+from urllib.parse import quote
+from datetime import date, datetime, timedelta
+from calendar import monthrange
+# ============================================================
+# SAVORA 5.0 | ỨNG DỤNG MÔ PHỎNG QUẢN LÝ TIẾT KIỆM CÁ NHÂN
+# Chỉ sử dụng Streamlit và thư viện chuẩn của Python
+# ============================================================
+st.set_page_config(
+    page_title="SAVORA 5.0 | Ngân hàng số mô phỏng",
+    page_icon=":material/diamond:",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+# ============================================================
+# 1. GIAO DIỆN FINTECH (Be Vietnam Pro, tương phản cao, 1 tông nhấn)
+#    Nền: #F4F7FA | Card: #FFFFFF | Chữ: #0F172A | Phụ: #475569
+#    Nhấn chính: #15803D (Xanh lá) | Nền chọn: #DCFCE7
+# ============================================================
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+html, body, [class*="css"], .stApp, button, input, select, textarea {
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+/* Đảm bảo nền sáng & chữ đậm tương phản tốt ngay cả khi máy bật Dark Mode */
+.stApp {
+    background-color: #F4F7FA;
+    color: #0F172A;
+}
+header[data-testid="stHeader"] {
+    background-color: transparent;
+}
+.block-container {
+    max-width: 1320px;
+    padding: 2.2rem 2.5rem 3.5rem 2.5rem;
+}
+/* Văn bản & nhãn widget luôn rõ nét */
+h1, h2, h3, h4 {
+    color: #0F172A !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em;
+}
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,
+[data-testid="stWidgetLabel"] p,
+[data-testid="stCheckbox"] p,
+[data-testid="stToggle"] p {
+    color: #0F172A;
+}
+[data-testid="stCaptionContainer"] p {
+    color: #475569;
+}
+/* Sidebar cố định 270px */
+section[data-testid="stSidebar"] {
+    background-color: #FFFFFF;
+    border-right: 1px solid #E2E8F0;
+    width: 270px !important;
+    min-width: 270px !important;
+    max-width: 270px !important;
+}
+section[data-testid="stSidebar"] > div {
+    padding-top: 1.1rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+/* Logo thương hiệu SAVORA */
+.sidebar-brand {
+Antigravity

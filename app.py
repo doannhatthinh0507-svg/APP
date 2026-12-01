@@ -18,13 +18,9 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# ============================================================
-# 1. HỆ THỐNG THIẾT KẾ FINTECH (TỐI GIẢN, TƯƠNG PHẢN CAO, 1 TÔNG NHẤN)
-# ============================================================
-
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+@st.cache_data(show_spinner=False)
+def tao_css_giao_dien():
+    css = ["""@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 :root {
     --sv-primary: #15803D; --sv-primary-hover: #166534; --sv-primary-soft: #DCFCE7; --sv-primary-tint: #ECFDF5;
     --sv-bg: #F4F7FA; --sv-surface: #FFFFFF; --sv-surface-subtle: #F8FAFC; --sv-border: #E2E8F0;
@@ -82,7 +78,7 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] { padding: 4p
 .mode-switch span { flex: 1; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--sv-text-muted); padding: 5px 0; border-radius: 8px; }
 .mode-switch span.on { background: #FFFFFF; color: var(--sv-primary); font-weight: 700; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.10); }
 .mode-badge { display: inline-block; vertical-align: middle; margin-left: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; padding: 2px 9px; border-radius: 999px; background: #EEF2F6; color: var(--sv-text-muted); }
-.mode-badge.adv { background: var(--sv-primary-soft); color: #166534; }
+.mode-badge.adv { background: var(--sv-primary-soft); color: var(--sv-primary-hover); }
 .sidebar-meta-pill { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--sv-surface-subtle); border: 1px solid var(--sv-border); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; color: var(--sv-text-muted); margin-top: 4px; }
 
 /* Tabs & Widget gốc đồng bộ màu nhấn xanh */
@@ -94,12 +90,12 @@ section[data-testid="stSidebar"] [data-testid="stExpanderDetails"] { padding: 4p
 .stTabs [aria-selected="true"], [role="tablist"] [role="tab"][aria-selected="true"] { background: var(--sv-primary-soft) !important; color: var(--sv-primary) !important; font-weight: 700 !important; }
 [role="tablist"] [role="tab"][aria-selected="true"] p { color: var(--sv-primary) !important; font-weight: 700; }
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none !important; }
-.react-aria-SelectionIndicator { background-color: #15803D !important; }
+.react-aria-SelectionIndicator { background-color: var(--sv-primary) !important; }
 [data-testid="stCheckbox"] label:has(input:checked) > div:first-of-type,
 label:has(input[role="switch"]:checked) > div:first-of-type,
 [data-testid="stRadioOption"][data-selected="true"] > div > div:first-of-type,
-[data-testid="stProgressBarTrack"] > div, [data-testid="stProgress"] [role="progressbar"] > div > div { background-color: #15803D !important; border-color: #15803D !important; }
-[data-baseweb="input"]:focus-within, [data-baseweb="select"] > div:focus-within, [data-baseweb="base-input"]:focus-within { border-color: #15803D !important; box-shadow: 0 0 0 1px #15803D !important; }
+[data-testid="stProgressBarTrack"] > div, [data-testid="stProgress"] [role="progressbar"] > div > div { background-color: var(--sv-primary) !important; border-color: var(--sv-primary) !important; }
+[data-baseweb="input"]:focus-within, [data-baseweb="select"] > div:focus-within, [data-baseweb="base-input"]:focus-within { border-color: var(--sv-primary) !important; box-shadow: 0 0 0 1px var(--sv-primary) !important; }
 
 /* Tiêu đề trang, Card, Input & Nút */
 .page-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
@@ -121,12 +117,12 @@ label:has(input[role="switch"]:checked) > div:first-of-type,
 }
 [data-testid="stMain"] .stButton button:hover, .stDownloadButton button:hover { border-color: var(--sv-primary); background: var(--sv-surface-subtle); transform: translateY(-1px); }
 [data-testid="stMain"] .stButton button p, .stDownloadButton button p, .stFormSubmitButton button p { color: var(--sv-text) !important; font-weight: 600; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
-[data-testid="stMain"] .stButton button:focus-visible, section[data-testid="stSidebar"] .stButton button:focus-visible { outline: 2px solid #15803D; outline-offset: 2px; }
+[data-testid="stMain"] .stButton button:focus-visible, section[data-testid="stSidebar"] .stButton button:focus-visible { outline: 2px solid var(--sv-primary); outline-offset: 2px; }
 
 html body .stApp button[data-testid^="stBaseButton-primary"], html body .stApp button[kind^="primary"],
-html body .stApp [class*="st-key-demo_load_sb"] button { background: #15803D !important; border-color: #15803D !important; }
+html body .stApp [class*="st-key-demo_load_sb"] button { background: var(--sv-primary) !important; border-color: var(--sv-primary) !important; }
 html body .stApp button[data-testid^="stBaseButton-primary"]:hover, html body .stApp button[kind^="primary"]:hover,
-html body .stApp [class*="st-key-demo_load_sb"] button:hover { background: #166534 !important; border-color: #166534 !important; }
+html body .stApp [class*="st-key-demo_load_sb"] button:hover { background: var(--sv-primary-hover) !important; border-color: var(--sv-primary-hover) !important; }
 html body .stApp button[data-testid^="stBaseButton-primary"] *, html body .stApp button[kind^="primary"] *,
 html body .stApp [class*="st-key-demo_load_sb"] button *, html body .stApp .hero-balance * { color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; }
 
@@ -134,7 +130,7 @@ html body .stApp [class*="st-key-demo_load_sb"] button *, html body .stApp .hero
 [class*="st-key-req_del_"] button p { color: var(--sv-danger) !important; }
 [class*="st-key-req_del_"] button:hover { background: #FEF2F2 !important; border-color: #DC2626 !important; }
 html body .stApp [class*="st-key-ok_del_"] button[data-testid^="stBaseButton-primary"],
-html body .stApp [class*="st-key-ok_del_"] button[kind^="primary"] { background: #B91C1C !important; border-color: #B91C1C !important; }
+html body .stApp [class*="st-key-ok_del_"] button[kind^="primary"] { background: var(--sv-danger) !important; border-color: var(--sv-danger) !important; }
 html body .stApp [class*="st-key-ok_del_"] button[data-testid^="stBaseButton-primary"]:hover,
 html body .stApp [class*="st-key-ok_del_"] button[kind^="primary"]:hover { background: #991B1B !important; border-color: #991B1B !important; }
 
@@ -148,7 +144,7 @@ html body .stApp [class*="st-key-ok_del_"] button[kind^="primary"]:hover { backg
 [class*="st-key-ckh_sua_"] button p, [class*="st-key-wkkh_sua_"] button p, [class*="st-key-wtl_sua_"] button p { font-size: 12.5px !important; }
 
 /* Hero, Cards, Wizard, Badges & Empty States */
-.hero-balance { position: relative; overflow: hidden; background: #166534; border-radius: 16px; padding: 26px 28px; color: #FFFFFF; margin-bottom: 14px; }
+.hero-balance { position: relative; overflow: hidden; background: var(--sv-primary-hover); border-radius: 16px; padding: 26px 28px; color: #FFFFFF; margin-bottom: 14px; }
 .hero-balance-content { position: relative; z-index: 2; }
 .hero-title { font-size: 15px; font-weight: 600; color: rgba(255, 255, 255, 0.9); margin-bottom: 6px; }
 .hero-amount { font-size: 34px; font-weight: 800; letter-spacing: 0.2px; color: #FFFFFF; line-height: 1.15; }
@@ -166,7 +162,7 @@ html body .stApp [class*="st-key-ok_del_"] button[kind^="primary"]:hover { backg
 .step-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .step-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--sv-surface); border: 1px solid var(--sv-border); font-size: 12.5px; font-weight: 600; color: var(--sv-text-muted); }
 .step-num { width: 20px; height: 20px; border-radius: 50%; background: var(--sv-primary-soft); color: var(--sv-primary); display: inline-flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 800; }
-.step-pill.is-active { border-color: var(--sv-primary); background: var(--sv-primary-tint); color: #166534; }
+.step-pill.is-active { border-color: var(--sv-primary); background: var(--sv-primary-tint); color: var(--sv-primary-hover); }
 .step-pill.is-active .step-num, .step-pill.is-done .step-num { background: var(--sv-primary); color: #FFFFFF; }
 .step-pill.is-done { color: var(--sv-text); }
 .step-heading { font-size: 14.5px; font-weight: 700; color: var(--sv-text); margin: 10px 0 8px 0; display: flex; align-items: center; gap: 8px; }
@@ -249,12 +245,24 @@ html body .stApp [class*="st-key-ok_del_"] button[kind^="primary"]:hover { backg
 @media (max-width: 1100px) {
     .block-container { padding: 1.4rem 1.2rem 2.5rem 1.2rem; }
     .hero-amount { font-size: 26px; } .stat-value { font-size: 16px; } .book-grid { grid-template-columns: 1fr; }
-}
-</style>
-""", unsafe_allow_html=True)
+}"""]
+    for ten, noi_dung in SVG_PATHS.items():
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{noi_dung}</svg>'
+        css.append(f':root {{ --lc-{ten}: url("data:image/svg+xml;utf8,{quote(svg, safe="")}"); }} .lc-{ten} {{ --i: var(--lc-{ten}); }}')
+    css.append('.lc, [class*="st-key-"] button::before, .st-key-ngon_ngu label::before { display: inline-block; flex: 0 0 auto; background-color: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; } .lc { vertical-align: -3px; }')
+    def nut(khoa, ten, co, mau):
+        css.append(f'html body .stApp [class*="st-key-{khoa}"] button::before {{ content: ""; --i: var(--lc-{ten}); width: {co}px; height: {co}px; margin-right: 8px; background-color: {mau}; }}')
+    for ma, ten in MA_TRANG.values():
+        nut(f"nav_item_{ma}", ten, 17, "#475569")
+        nut(f"nav_active_{ma}", ten, 17, "#166534")
+    for k in ("demo_load_sb", "demo_load_ov", "demo_load_td"):
+        nut(k, "database", 16, "#FFFFFF")
+    css.append('.st-key-ngon_ngu label::before { content: ""; --i: var(--lc-languages); width: 16px; height: 16px; margin-right: 6px; color: #475569; }')
+    return "<style>" + "\n".join(css) + "</style>"
+
 
 # ============================================================
-# ICON LUCIDE NHÚNG NỘI BỘ (SVG Data URI - chạy offline 100%)
+# 1. ICON LUCIDE NHÚNG NỘI BỘ (SVG Data URI - cache tĩnh)
 # ============================================================
 
 SVG_PATHS = {
@@ -290,24 +298,7 @@ def icon(ten, co):
     return f'<span class="lc lc-{ten}" style="width:{co}px;height:{co}px" aria-hidden="true"></span>'
 
 
-def tao_css_icon():
-    css = []
-    for ten, noi_dung in SVG_PATHS.items():
-        svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{noi_dung}</svg>'
-        css.append(f':root {{ --lc-{ten}: url("data:image/svg+xml;utf8,{quote(svg, safe="")}"); }} .lc-{ten} {{ --i: var(--lc-{ten}); }}')
-    css.append('.lc, [class*="st-key-"] button::before, .st-key-ngon_ngu label::before { display: inline-block; flex: 0 0 auto; background-color: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; } .lc { vertical-align: -3px; }')
-    def nut(khoa, ten, co, mau):
-        css.append(f'html body .stApp [class*="st-key-{khoa}"] button::before {{ content: ""; --i: var(--lc-{ten}); width: {co}px; height: {co}px; margin-right: 8px; background-color: {mau}; }}')
-    for ma, ten in MA_TRANG.values():
-        nut(f"nav_item_{ma}", ten, 17, "#475569")
-        nut(f"nav_active_{ma}", ten, 17, "#166534")
-    for k in ("demo_load_sb", "demo_load_ov", "demo_load_td"):
-        nut(k, "database", 16, "#FFFFFF")
-    css.append('.st-key-ngon_ngu label::before { content: ""; --i: var(--lc-languages); width: 16px; height: 16px; margin-right: 6px; color: #475569; }')
-    return "<style>" + "\n".join(css) + "</style>"
-
-
-st.markdown(tao_css_icon(), unsafe_allow_html=True)
+st.markdown(tao_css_giao_dien(), unsafe_allow_html=True)
 
 MAU_BIEU_DO, MAU_BIEU_DO_PHU = "#15803D", "#86EFAC"
 
@@ -598,7 +589,7 @@ DICH = {
     'Thời hạn mong muốn (tháng)': ('Desired timeline (months)', '期望达成时长（月）', '目標達成までの期間（月）', '희망 달성 기간 (개월)', 'Délai souhaité (mois)', 'Plazo deseado (meses)'),
     'Số tiền cần góp mỗi tháng': ('Required monthly saving', '每月需存入', '毎月の必要積立額', '매월 필요 저축액', 'Versement mensuel requis', 'Aporte mensual requerido'),
     'Lưu nhanh thành mục tiêu': ('Save as a new goal', '一键保存为新目标', '新しい目標として保存', '새 목표로 바로 저장', 'Enregistrer comme objectif', 'Guardar como meta'),
-    'Giả định mục tiêu': ('Assumptions: fixed monthly contribution and expected return, compounded monthly (annual rate / 12).', '假设：每月存入额和预期收益率固定，按月复利（年利率/12）。', '前提：毎月の積立額と利回りは一定、月次複利（年利/12）。', '가정: 월 납입액과 수익률 고정, 월 복리(연 이율/12).', 'Hypothèses : versement et rendement fixes, capitalisation mensuelle.', 'Supuestos: aporte y rendimiento fijos, capitalización mensual.'),
+    'Giả định mục tiêu': ('Estimate (monthly compounding at annual rate / 12, fixed monthly deposit & return). May differ slightly from Recurring Savings (actual days / 365).', '按月等期估算（年利率/12，月存额与预期收益率固定），与按实际天数/365计算的定期定额储蓄可能略有差异。', '均等月次試算（年利÷12・積立額と利回り固定）。実日数/365日計算の積立貯蓄とはわずかに異なる場合があります。', '균등 월 복리 추정치(연이율/12, 납입액·수익률 고정)이며 일할 계산(실제 일수/365) 적금과 소폭 차이가 날 수 있습니다.', 'Estimation mensuelle (taux annuel / 12, versement et rendement fixes) ; peut différer légèrement de l’épargne régulière (jours réels / 365).', 'Estimación mensual (tasa anual / 12, aporte y rendimiento fijos); puede diferir levemente del ahorro periódico (días reales / 365).'),
     'Mục tiêu': ('Target', '目标', '目標', '목표', 'Objectif', 'Meta'),
     'Tiền góp': ('Contribution', '存入额', '積立額', '납입액', 'Versement', 'Aporte'),
     'Tổng số dư': ('Total balance', '总余额', '総残高', '총 잔액', 'Solde total', 'Saldo total'),
@@ -756,7 +747,6 @@ DICH = {
     'Tóm tắt tạm tính': ('Estimated summary', '预估摘要', '概算サマリー', '예상 요약', 'Résumé estimé', 'Resumen estimado'),
     'Khoản gửi chỉ được lưu khi bạn bấm nút Xác nhận lưu bên dưới.': ('This deposit is saved only when you press the Confirm button below.', '只有点击下方的“确认保存”按钮后，这笔存款才会被保存。', '下の「保存を確定」ボタンを押すまで、この預入は保存されません。', '아래 확인 저장 버튼을 누르기 전까지는 저장되지 않습니다.', 'Ce dépôt n’est enregistré que lorsque vous appuyez sur le bouton de confirmation ci-dessous.', 'Este depósito solo se guarda cuando pulsas el botón de confirmación de abajo.'),
     'Nhập số tiền lớn hơn 0 để sang bước tiếp theo.': ('Enter an amount greater than 0 to go to the next step.', '请输入大于 0 的金额以进入下一步。', '次へ進むには 0 より大きい金額を入力してください。', '다음 단계로 가려면 0보다 큰 금액을 입력하세요.', 'Saisissez un montant supérieur à 0 pour passer à l’étape suivante.', 'Introduce un monto mayor que 0 para pasar al siguiente paso.'),
-    'Lãi suất mẫu có thể chỉnh trong mục nâng cao bên dưới.': ('The sample rate can be adjusted in the advanced section below.', '示例利率可在下方高级选项中调整。', 'サンプル金利は下の詳細設定で変更できます。', '샘플 금리는 아래 고급 옵션에서 조정할 수 있습니다.', 'Le taux d’exemple peut être modifié dans la section avancée ci-dessous.', 'La tasa de ejemplo se puede ajustar en la sección avanzada de abajo.'),
     'Lãi suất tùy chỉnh (nâng cao)': ('Custom interest rate (advanced)', '自定义利率（高级）', 'カスタム金利（詳細）', '사용자 지정 금리(고급)', 'Taux personnalisé (avancé)', 'Tasa personalizada (avanzado)'),
     'Sổ tiết kiệm': ('Savings book', '储蓄存单', '貯蓄口座', '저축 통장', 'Livret d’épargne', 'Libreta de ahorro'),
     'Để trống để dùng tên tự động.': ('Leave blank to use an automatic name.', '留空则使用自动名称。', '空欄の場合は自動で名前が付きます。', '비워 두면 자동 이름이 사용됩니다.', 'Laissez vide pour un nom automatique.', 'Déjalo vacío para usar un nombre automático.'),
@@ -801,6 +791,12 @@ DICH = {
     'Thay đổi lãi suất dự kiến': ('Planned rate changes', '预计利率调整', '予定金利変更', '예정 금리 변경', 'Changements de taux prévus', 'Cambios de tasa previstos'),
     'Xóa thay đổi lãi suất dự kiến': ('Clear planned rate changes', '清空预计利率调整', '予定金利変更をクリア', '예정 금리 변경 지우기', 'Effacer les changements prévus', 'Borrar cambios previstos'),
     'Quản lý ví đang có trong Theo dõi': ('Manage existing wallets in Tracking', '在“跟踪”中管理现有钱包', '既存口座は「管理」で操作', '추적에서 기존 지갑 관리', 'Gérer les livrets existants dans Suivi', 'Gestionar cuentas existentes en Seguimiento'),
+    'Đã đến ngày đáo hạn: bạn hưởng trọn tiền lãi theo kỳ hạn và không bị áp dụng lãi suất rút sớm.': ('Maturity date reached: you earn the full contracted interest with no early-withdrawal penalty.', '已到到期日：可享受全额约定利息，不适用提前支取利率。', '満期日到来：約定金利の全額が付与され、中途解約利率は適用されません。', '만기일 도달: 중도해지 이율 없이 약정 이자를 전액 수령합니다.', 'Date d’échéance atteinte : vous percevez l’intégralité des intérêts contractuels sans pénalité.', 'Fecha de vencimiento alcanzada: recibes todo el interés pactado sin penalización por retiro anticipado.'),
+    'Lãi đã nhận trước': ('Interest already paid', '已预付利息', '既払利息', '기지급 이자', 'Intérêts déjà versés', 'Intereses ya pagados'),
+    'Khấu trừ vào gốc khi tất toán': ('Deducted from principal at settlement', '结算时从本金扣除', '決済時元本差引', '정산 시 원금 차감', 'Déduit du capital au règlement', 'Descontado del capital al liquidar'),
+    'Lạm phát giả định phục vụ mô phỏng sức mua.': ('Assumed inflation rate for purchasing-power simulation.', '用于购买力模拟的假设通胀率。', '購買力シミュレーション用の想定インフレ率です。', '구매력 시뮬레이션을 위한 가정 물가상승률입니다.', 'Taux d’inflation supposé pour simuler le pouvoir d’achat.', 'Tasa de inflación supuesta para simular el poder adquisitivo.'),
+    'Lãi suất mẫu dùng cho mô phỏng (không phải lãi suất niêm yết thực tế).': ('Sample rates are for simulation only (not live bank quotes).', '示例利率仅用于模拟演示（非银行实时挂牌利率）。', 'サンプル金利はシミュレーション用です（実際の店頭金利ではありません）。', '샘플 금리는 시뮬레이션용 가정치이며 실제 고시 금리가 아닙니다.', 'Les taux exemples servent uniquement à la simulation (hors barèmes bancaires réels).', 'Las tasas de ejemplo son solo para simulación (no son tasas bancarias reales).'),
+    'Giả định lạm phát & lợi suất phục vụ mô phỏng; không phải cam kết thực tế.': ('Simulated inflation and return assumptions only; not a real-world guarantee.', '通胀与收益率仅为模拟假设，不构成实际收益承诺。', 'インフレ率および利回りはシミュレーション用の仮定であり、将来の保証ではありません。', '물가상승률과 수익률은 시뮬레이션 가정치이며 실제 보장이 아닙니다.', 'Hypothèses d’inflation et de rendement à titre de simulation uniquement.', 'Supuestos de inflación y rendimiento solo para simulación; no son garantía real.'),
 }
 
 BAN_VIET_MO_RONG = {
@@ -816,7 +812,7 @@ BAN_VIET_MO_RONG = {
     "Tooltip lãi suất": "Lãi suất năm áp dụng cho khoản gửi mô phỏng (tính theo số ngày thực tế / 365).",
     "Tooltip quy ước 365": "Công thức chuẩn ngân hàng: Tiền lãi = Số dư × Lãi suất năm × Số ngày thực tế / 365.",
     "Giải thích tích lũy": "Mỗi tháng khoản góp được cộng vào số dư và tính lãi theo ngày thực tế / 365. Góp đầu tháng sinh lãi nhỉnh hơn vì khoản góp được tính lãi ngay trong tháng đó.",
-    "Giả định mục tiêu": "Giả định dự báo: khoản góp mỗi tháng và lợi suất kỳ vọng không đổi, nhập lãi hàng tháng (lãi suất năm / 12).",
+    "Giả định mục tiêu": "Ước tính theo kỳ đều (lãi suất năm / 12, nhập lãi hàng tháng) với giả định khoản góp & lợi suất không đổi; có thể lệch nhẹ so với Tiết kiệm tích lũy thực tế (số ngày thực tế / 365).",
     "Công cụ quy đổi ngoại tệ mô phỏng": "Công cụ quy đổi ngoại tệ mô phỏng: dùng tỷ giá tham khảo cài sẵn hoặc do bạn tự chỉnh, không phải tỷ giá thị trường trực tuyến.",
     "Cảnh báo ngoại tệ": "Lãi suất mẫu trong ứng dụng là mô phỏng theo VND; thực tế tiền gửi USD tại Việt Nam có lãi suất 0%/năm.",
     "Chân trang": "SAVORA 5.1 | Ứng dụng mô phỏng quản lý tiết kiệm cá nhân phục vụ học tập và thuyết trình. SAVORA không phải ngân hàng và không thực hiện giao dịch tiền thật.",
@@ -849,7 +845,10 @@ def T(chuoi):
 
 
 def dich_bang(du_lieu):
-    return [{T(k): T(v) for k, v in d.items()} for d in du_lieu]
+    if not du_lieu:
+        return []
+    khoa = {k: T(k) for k in du_lieu[0]}
+    return [{khoa[k]: (T(v) if isinstance(v, str) else v) for k, v in d.items()} for d in du_lieu]
 
 
 # ============================================================
@@ -1013,6 +1012,10 @@ def them_thang(ngay, so_thang):
     return date(nam, thang, min(ngay.day, monthrange(nam, thang)[1]))
 
 
+def fmt_ngay(d):
+    return d.strftime("%d/%m/%Y") if d else "—"
+
+
 def phan_tich_so(chuoi):
     """Đọc số người dùng nhập (10000 | 10.000 | 10,000 | 1.234,50). Trả None nếu sai định dạng/âm."""
     if not chuoi or not chuoi.strip():
@@ -1061,6 +1064,14 @@ def nut_xoa_co_xac_nhan(ma_hanh_dong, nhan_nut, thong_diep="Bạn có chắc mu�
     return False
 
 
+def nut_cap_nhat_va_xoa(nhan_upd, key_upd, ma_xoa, nhan_xoa):
+    bu1, bu2 = st.columns(2)
+    bam_upd = bu1.button(T(nhan_upd), type="primary", key=key_upd, use_container_width=True)
+    with bu2:
+        bam_xoa = nut_xoa_co_xac_nhan(ma_xoa, nhan_xoa)
+    return bam_upd, bam_xoa
+
+
 def ten_mac_dinh_on_dinh(key, mac_dinh_vi):
     cac_ban = {mac_dinh_vi} | set(DICH.get(mac_dinh_vi, ()))
     if st.session_state.get(key) in (None, *cac_ban):
@@ -1103,11 +1114,16 @@ def bang_du_lieu(du_lieu):
 
 
 def doi_bang(du_lieu, cot_tien):
+    le = NGOAI_TE[MA_TIEN]["le"]
+    cot = set(cot_tien)
     return [{
-        (f"{k} ({MA_TIEN})" if k in cot_tien else k):
-        (viet_so(quy_doi(v), NGOAI_TE[MA_TIEN]["le"]) if k in cot_tien else v)
+        (f"{k} ({MA_TIEN})" if k in cot else k): (viet_so(quy_doi(v), le) if k in cot else v)
         for k, v in dong.items()
     } for dong in du_lieu]
+
+
+def doi_va_ve_bang(du_lieu, cot_tien):
+    bang_du_lieu(doi_bang(du_lieu, cot_tien))
 
 
 def tai_csv(ten_nut, du_lieu, ten_file):
@@ -1164,15 +1180,19 @@ def ve_the_tong_quan(bieu_tuong, nhan, gia_tri, phu=""):
     return f'<div class="stat-card"><div class="stat-left"><div class="stat-icon">{icon(bieu_tuong, 22)}</div><div><div class="stat-label">{T(nhan)}</div><div class="stat-value">{gia_tri}</div>{phu_html}</div></div></div>'
 
 
+def ve_luoi_3_cot_va_chan(chi_so_3, chan_trai, chan_phai):
+    o_html = "".join(f'<div><div class="book-k">{T(k)}</div><div class="book-v{" book-v-green" if xanh else ""}">{v}</div></div>' for k, v, xanh in chi_so_3)
+    return f'<div class="book-grid">{o_html}</div><div class="book-foot"><span>{chan_trai}</span><span>{chan_phai}</span></div>'
+
+
 def ve_the_so(ten_so, meta, trang_thai, chi_so_3, ngay_bd, ngay_kt, chan_phai):
     tong_ngay = max((ngay_kt - ngay_bd).days, 1)
     pct = round(max(min((date.today() - ngay_bd).days, tong_ngay), 0) / tong_ngay * 100.0, 1)
-    o_html = "".join(f'<div><div class="book-k">{T(k)}</div><div class="book-v{" book-v-green" if xanh else ""}">{v}</div></div>' for k, v, xanh in chi_so_3)
+    luoi = ve_luoi_3_cot_va_chan(chi_so_3, f'{fmt_ngay(ngay_bd)} → {fmt_ngay(ngay_kt)}', chan_phai)
     return (
         f'<div class="book-card"><div class="book-top"><div><div class="book-name">{html.escape(T(ten_so))}</div>'
         f'<div class="book-meta">{meta}</div></div>{badge_trang_thai(trang_thai)}</div>'
-        f'<div class="book-grid">{o_html}</div><div class="book-prog-bar"><div class="book-prog-fill" style="width:{pct}%"></div></div>'
-        f'<div class="book-foot"><span>{ngay_bd.strftime("%d/%m/%Y")} → {ngay_kt.strftime("%d/%m/%Y")}</span><span>{chan_phai}</span></div></div>'
+        f'<div class="book-prog-bar"><div class="book-prog-fill" style="width:{pct}%"></div></div>{luoi}</div>'
     )
 
 
@@ -1495,38 +1515,48 @@ def tinh_lam_phat(tien_goc, lai_suat_danh_nghia, ty_le_lam_phat, so_nam, tan_sua
 
 
 def tinh_rut_truoc_han(so_tiet_kiem, ngay_rut, lai_suat_rut):
-    """Tính tác động tài chính khi rút tiền trước hạn (actual/365, kể cả sổ tái tục và nhận lãi hàng tháng)."""
-    so_ngay = max((ngay_rut - so_tiet_kiem["ngay_bat_dau"]).days, 0)
-    tien_goc = so_tiet_kiem["tien_goc"]
-    lai_nam_goc = so_tiet_kiem["lai_suat"] / 100.0
-    lai_rut_duoc_huong = tien_goc * (lai_suat_rut / 100.0) * so_ngay / 365.0
+    """Tính tác động tài chính khi rút tiền (actual/365); trả đúng giá trị đáo hạn nếu rút >= ngay_dao_han."""
+    ngay_bd, ngay_dh = so_tiet_kiem["ngay_bat_dau"], so_tiet_kiem["ngay_dao_han"]
+    tien_goc = float(so_tiet_kiem["tien_goc"])
+    da_dao_han = ngay_rut >= ngay_dh
+    ngay_hieu_luc = min(max(ngay_rut, ngay_bd), ngay_dh)
+    so_ngay = (ngay_hieu_luc - ngay_bd).days
 
-    if so_tiet_kiem["cach_tra_lai"] == "Tái tục cả gốc và lãi":
-        moc_ngay, so_du_moc = so_tiet_kiem["ngay_bat_dau"], tien_goc
-        for d, val_sd, _ in so_tiet_kiem["chuoi_thoi_gian"]:
-            if d <= ngay_rut:
-                moc_ngay, so_du_moc = d, val_sd
-            else:
-                break
-        so_du_theo_goc = so_du_moc + so_du_moc * lai_nam_goc * max((ngay_rut - moc_ngay).days, 0) / 365.0
-        lai_theo_goc_cung_ngay = so_du_theo_goc - tien_goc
+    if da_dao_han:
+        lai_rut_duoc_huong = float(so_tiet_kiem["tong_lai"])
+        lai_bi_giam = 0.0
+        lai_da_tra = float(so_tiet_kiem.get("lai_da_nhan_ngoai", 0.0))
+        tong_nhan = float(so_tiet_kiem["tien_dao_han"])
     else:
-        lai_theo_goc_cung_ngay = tien_goc * lai_nam_goc * so_ngay / 365.0
+        lai_nam_goc = so_tiet_kiem["lai_suat"] / 100.0
+        lai_rut_duoc_huong = tien_goc * (lai_suat_rut / 100.0) * so_ngay / 365.0
+        if so_tiet_kiem["cach_tra_lai"] == "Tái tục cả gốc và lãi":
+            moc_ngay, so_du_moc = ngay_bd, tien_goc
+            for d, val_sd, _ in so_tiet_kiem["chuoi_thoi_gian"]:
+                if d <= ngay_hieu_luc:
+                    moc_ngay, so_du_moc = d, val_sd
+                else:
+                    break
+            so_du_theo_goc = so_du_moc + so_du_moc * lai_nam_goc * (ngay_hieu_luc - moc_ngay).days / 365.0
+            lai_theo_goc_cung_ngay = so_du_theo_goc - tien_goc
+        else:
+            lai_theo_goc_cung_ngay = tien_goc * lai_nam_goc * so_ngay / 365.0
 
-    lai_bi_giam = max(lai_theo_goc_cung_ngay - lai_rut_duoc_huong, 0.0)
-    lai_da_tra = 0.0
-    if so_tiet_kiem["cach_tra_lai"] == "Nhận lãi hàng tháng":
+        lai_bi_giam = max(lai_theo_goc_cung_ngay - lai_rut_duoc_huong, 0.0)
         lai_da_tra = sum(
             lai for (ngay, _, _), lai in zip(
                 so_tiet_kiem["chuoi_thoi_gian"][1:],
-                (ky["Lãi đã trả"] for ky in so_tiet_kiem["bang_lich"])
-            ) if ngay <= ngay_rut
-        )
+                (ky["Lãi đã trả"] for ky in so_tiet_kiem["bang_lich"]),
+            ) if ngay <= ngay_hieu_luc
+        ) if so_tiet_kiem["cach_tra_lai"] == "Nhận lãi hàng tháng" else 0.0
+        tong_nhan = tien_goc + lai_rut_duoc_huong - lai_da_tra
+
     return {
-        "so_ngay": so_ngay, "lai_suat_ban_dau": so_tiet_kiem["lai_suat"],
-        "lai_suat_rut": lai_suat_rut, "tien_goc": tien_goc,
-        "lai_rut": lai_rut_duoc_huong, "lai_bi_giam": lai_bi_giam,
-        "tong_nhan": tien_goc + lai_rut_duoc_huong - lai_da_tra, "lai_da_tra": lai_da_tra,
+        "so_ngay": so_ngay, "da_dao_han": da_dao_han,
+        "lai_suat_ban_dau": so_tiet_kiem["lai_suat"], "lai_suat_rut": lai_suat_rut,
+        "tien_goc": tien_goc, "lai_rut": lai_rut_duoc_huong, "lai_bi_giam": lai_bi_giam,
+        "lai_da_tra": lai_da_tra, "khau_tru_lai": max(lai_da_tra - lai_rut_duoc_huong, 0.0),
+        "tong_nhan": tong_nhan,
     }
 
 
@@ -1686,7 +1716,7 @@ def bang_giao_dich_kkh(ds_kkh):
             dong.append({"Ví không kỳ hạn": T(k["ten_so"]), **item} if nhieu_vi else item)
     dong.sort(key=lambda x: x["Ngày"], reverse=True)
     for d in dong:
-        d["Ngày"] = d["Ngày"].strftime("%d/%m/%Y")
+        d["Ngày"] = fmt_ngay(d["Ngày"])
     return doi_bang(dong, ["Số tiền", "Số dư sau giao dịch"])
 
 
@@ -1699,8 +1729,21 @@ def bang_doi_lai_kkh(ds_kkh):
             dong.append({"Ví không kỳ hạn": T(k["ten_so"]), **item} if nhieu_vi else item)
     dong.sort(key=lambda x: x["Ngày hiệu lực"])
     for d in dong:
-        d["Ngày hiệu lực"] = d["Ngày hiệu lực"].strftime("%d/%m/%Y")
+        d["Ngày hiệu lực"] = fmt_ngay(d["Ngày hiệu lực"])
     return dong
+
+
+def bang_gd_ngan(ds_gd, reverse=False):
+    return [{
+        "Ngày": fmt_ngay(g["ngay"]),
+        "Loại giao dịch": ("+ " if g["loai"] == "Gửi tiền" else "− ") + T(g["loai"]),
+        "Số tiền": dinh_dang_tien(g["so_tien"]),
+    } for g in sorted(ds_gd, key=lambda x: x["ngay"], reverse=reverse)]
+
+
+def bang_doi_lai_ngan(ds_doi):
+    return [{"Ngày hiệu lực": fmt_ngay(x["ngay"]), "Lãi suất mới": f'{x["lai_suat"]:.2f}%'}
+            for x in sorted(ds_doi, key=lambda x: x["ngay"])]
 
 
 def tong_hop_danh_muc(danh_sach_so, kkh, danh_sach_muc_tieu, danh_sach_tich_luy=None):
@@ -1870,6 +1913,7 @@ with st.sidebar:
                 xoa_o_nhap_theo_tien_to(TIEN_TO_O_TIEN)
             st.caption(T("Tỷ giá tham khảo (mô phỏng), không kết nối trực tuyến."))
         st.number_input(T("Lạm phát giả định (%/năm)"), min_value=0.0, max_value=50.0, step=0.1, key="lam_phat_gia_dinh")
+        st.caption(T("Lạm phát giả định phục vụ mô phỏng sức mua."))
         st.selectbox("Language / Ngôn ngữ", list(NGON_NGU), key="ngon_ngu", format_func=lambda ma: NGON_NGU[ma])
 
     co_nn = NGON_NGU[st.session_state.ngon_ngu].split()[0]
@@ -1994,6 +2038,27 @@ def wz_hang_suc_mua(gia_tri, ngay_bd, ngay_kt):
     return [(f'{T("Sức mua quy đổi hiện tại")} ({LAM_PHAT_MAC_DINH:.1f}%)', dinh_dang_tien(suc_mua), False)]
 
 
+def wz_luu_buoc5(khoa_ds, ban_ghi, khoa_buoc, khoa_nhap, ham_mac_dinh, da_luu, prefix_xoa, thong_bao):
+    st.session_state[khoa_ds].append(ban_ghi)
+    moi = ham_mac_dinh()
+    moi["da_luu"] = da_luu
+    st.session_state[khoa_nhap], st.session_state[khoa_buoc] = moi, 5
+    xoa_o_nhap_theo_tien_to(prefix_xoa)
+    st.session_state.thong_bao_demo = thong_bao
+    st.rerun()
+
+
+def wz_cot_phai_nhap(col_side, hop_le, ham_tinh, ham_the, nhap, thong_diep_loi):
+    with col_side:
+        if not hop_le:
+            st.caption(T(thong_diep_loi))
+            return
+        try:
+            st.markdown(ham_the(ham_tinh(nhap), False), unsafe_allow_html=True)
+        except ValueError as loi:
+            st.warning(str(loi))
+
+
 # ---------- 8.1. WIZARD 4 BƯỚC: TIẾT KIỆM CÓ KỲ HẠN ----------
 
 BUOC_CKH = ("Số tiền", "Kỳ hạn", "Nhận lãi", "Xác nhận")
@@ -2022,7 +2087,7 @@ def ckh_the_xem_truoc(kq, day_du):
         (T("Lãi suất"), f'{kq["lai_suat"]:.2f}% / {T("Năm").lower()}', False),
         (T("Kỳ hạn"), T(f"{kq['so_thang']} tháng"), False),
     ] if day_du else []
-    hang += [(T("Tiền lãi dự kiến"), f'+{dinh_dang_tien(kq["tong_lai"])}', True), (T("Ngày đáo hạn"), kq["ngay_dao_han"].strftime("%d/%m/%Y"), False)]
+    hang += [(T("Tiền lãi dự kiến"), f'+{dinh_dang_tien(kq["tong_lai"])}', True), (T("Ngày đáo hạn"), fmt_ngay(kq["ngay_dao_han"]), False)]
     if day_du:
         hang += wz_hang_suc_mua(kq["tong_nhan"], kq["ngay_bat_dau"], kq["ngay_dao_han"])
     return wz_html_xem_truoc(day_du, T("Tổng số tiền nhận được"), dinh_dang_tien(kq["tong_nhan"]), hang)
@@ -2034,7 +2099,7 @@ def ve_wizard_co_ky_han():
         info = nhap.get("da_luu") or {}
         wz_hoan_tat("wz_ckh_buoc", "ckh", BUOC_CKH, info.get("ten", ""), [
             ("Tổng số tiền nhận được", dinh_dang_tien(info.get("tong_nhan", 0.0))),
-            ("Ngày đáo hạn", info["ngay_dao_han"].strftime("%d/%m/%Y") if info.get("ngay_dao_han") else "—"),
+            ("Ngày đáo hạn", fmt_ngay(info.get("ngay_dao_han"))),
         ])
         return
 
@@ -2059,7 +2124,7 @@ def ve_wizard_co_ky_han():
                 if chon_k is not None:
                     nhap["ky_han"] = chon_k
                     st.rerun()
-                st.caption(f"{T('Tooltip kỳ hạn')} {T('Lãi suất mẫu có thể chỉnh trong mục nâng cao bên dưới.')}")
+                st.caption(f"{T('Tooltip kỳ hạn')} {T('Lãi suất mẫu dùng cho mô phỏng (không phải lãi suất niêm yết thực tế).')}")
             with st.expander(T("Lãi suất tùy chỉnh (nâng cao)"), expanded=LA_NANG_CAO):
                 ky = nhap["ky_han"]
                 ls_moi = st.number_input(T("Lãi suất năm (%)"), min_value=0.0, max_value=100.0, value=ckh_ls_hieu_luc(nhap), step=0.1, help=T("Tooltip lãi suất"), key=f"ckh_ls_moi_{ky}")
@@ -2100,28 +2165,22 @@ def ve_wizard_co_ky_han():
                 wz_step_heading(4, "Bước 4: Xem trước & Lưu")
                 st.markdown(ckh_the_xem_truoc(kq, True), unsafe_allow_html=True)
                 if wz_nut_luu_buoc4("wz_ckh_buoc", "ckh", "btn_luu_ckh_step"):
-                    st.session_state.danh_sach_so.append({**kq, "id": tao_id_moi()})
-                    moi = nhap_ckh_mac_dinh()
-                    moi["da_luu"] = {"ten": kq["ten_so"], "tong_nhan": kq["tong_nhan"], "ngay_dao_han": kq["ngay_dao_han"]}
-                    st.session_state.wz_ckh_nhap, st.session_state.wz_ckh_buoc = moi, 5
-                    xoa_o_nhap_theo_tien_to("ckh_")
-                    st.session_state.thong_bao_demo = "Đã lưu sổ tiết kiệm vào danh sách!"
-                    st.rerun()
+                    wz_luu_buoc5(
+                        "danh_sach_so", {**kq, "id": tao_id_moi()}, "wz_ckh_buoc", "wz_ckh_nhap", nhap_ckh_mac_dinh,
+                        {"ten": kq["ten_so"], "tong_nhan": kq["tong_nhan"], "ngay_dao_han": kq["ngay_dao_han"]},
+                        "ckh_", "Đã lưu sổ tiết kiệm vào danh sách!",
+                    )
                 if LA_NANG_CAO:
                     with st.expander(T("Lịch tính lãi chi tiết"), expanded=False):
-                        bang_du_lieu(doi_bang(kq["bang_lich"], ["Số dư đầu kỳ", "Tiền lãi", "Lãi đã trả", "Số dư cuối kỳ"]))
+                        doi_va_ve_bang(kq["bang_lich"], ["Số dư đầu kỳ", "Tiền lãi", "Lãi đã trả", "Số dư cuối kỳ"])
             with col_side:
                 hang = [("Số tiền", dinh_dang_tien(nhap["goc"]), 1), ("Kỳ hạn", f"{T(str(nhap['ky_han']) + ' tháng')} · {dinh_dang_ls(ckh_ls_hieu_luc(nhap))}%", 2), ("Nhận lãi", T(nhap["cach"]), 3)]
                 if LA_NANG_CAO:
-                    hang += [("Tên sổ tiết kiệm", kq["ten_so"], 3), ("Ngày gửi tiền", kq["ngay_bat_dau"].strftime("%d/%m/%Y"), 3)]
+                    hang += [("Tên sổ tiết kiệm", kq["ten_so"], 3), ("Ngày gửi tiền", fmt_ngay(kq["ngay_bat_dau"]), 3)]
                 wz_bang_tom_tat("wz_ckh_buoc", "ckh", hang)
 
     if buoc in (1, 2, 3):
-        with col_side:
-            if hop_le:
-                st.markdown(ckh_the_xem_truoc(ckh_tinh_ban_nhap(nhap), False), unsafe_allow_html=True)
-            else:
-                st.caption(T("Nhập số tiền lớn hơn 0 để sang bước tiếp theo."))
+        wz_cot_phai_nhap(col_side, hop_le, ckh_tinh_ban_nhap, ckh_the_xem_truoc, nhap, "Nhập số tiền lớn hơn 0 để sang bước tiếp theo.")
 
 
 # ---------- 8.2. WIZARD 4 BƯỚC: TIẾT KIỆM KHÔNG KỲ HẠN ----------
@@ -2148,7 +2207,7 @@ def kkh_the_xem_truoc(kq, day_du):
         if kq["tong_gui_them"] > 0 or kq["tong_rut"] > 0:
             hang.append((T("Vốn gốc ròng"), dinh_dang_tien(kq["von_goc_rong"]), False))
         hang += [(T("Lãi suất"), f'{kq["lai_suat"]:.2f}% / {T("Năm").lower()}', False), (T("Thời gian mô phỏng (tháng)"), T(f"{kq['so_thang']} tháng"), False)]
-    hang += [(T("Tiền lãi tích lũy"), f'+{dinh_dang_tien(kq["tong_lai"])}', True), (T("Khoảng thời gian"), f'{kq["ngay_bat_dau"].strftime("%d/%m/%Y")} → {ngay_cuoi.strftime("%d/%m/%Y")}', False)]
+    hang += [(T("Tiền lãi tích lũy"), f'+{dinh_dang_tien(kq["tong_lai"])}', True), (T("Khoảng thời gian"), f'{fmt_ngay(kq["ngay_bat_dau"])} → {fmt_ngay(ngay_cuoi)}', False)]
     if day_du:
         hang += wz_hang_suc_mua(kq["so_du"], kq["ngay_bat_dau"], kq["ngay_ket_thuc"])
     return wz_html_xem_truoc(day_du, T("Số dư cuối kỳ"), dinh_dang_tien(kq["so_du"]), hang)
@@ -2233,7 +2292,7 @@ def ve_wizard_khong_ky_han():
                             nhap["giao_dich"] = thu
                             st.rerun()
                 if nhap["giao_dich"]:
-                    bang_du_lieu([{"Ngày": g["ngay"].strftime("%d/%m/%Y"), "Loại giao dịch": ("+ " if g["loai"] == "Gửi tiền" else "− ") + T(g["loai"]), "Số tiền": dinh_dang_tien(g["so_tien"])} for g in sorted(nhap["giao_dich"], key=lambda x: x["ngay"])])
+                    bang_du_lieu(bang_gd_ngan(nhap["giao_dich"]))
                     if st.button(T("Xóa giao dịch dự kiến"), key="wkkh_clr_gd"):
                         nhap["giao_dich"] = []
                         st.rerun()
@@ -2250,7 +2309,7 @@ def ve_wizard_khong_ky_han():
                         nhap["doi_lai"].append({"ngay": ngay_ls, "lai_suat": float(ls_doi)})
                         st.rerun()
                 if nhap["doi_lai"]:
-                    bang_du_lieu([{"Ngày hiệu lực": x["ngay"].strftime("%d/%m/%Y"), "Lãi suất mới": f'{x["lai_suat"]:.2f}%'} for x in sorted(nhap["doi_lai"], key=lambda x: x["ngay"])])
+                    bang_du_lieu(bang_doi_lai_ngan(nhap["doi_lai"]))
                     if st.button(T("Xóa thay đổi lãi suất dự kiến"), key="wkkh_clr_dl"):
                         nhap["doi_lai"] = []
                         st.rerun()
@@ -2279,36 +2338,27 @@ def ve_wizard_khong_ky_han():
                         except ValueError as loi_luu:
                             st.error(str(loi_luu))
                         else:
-                            st.session_state.danh_sach_kkh.append(kkh_moi)
-                            moi = nhap_kkh_mac_dinh()
-                            moi["da_luu"] = {"ten": kkh_moi["ten_so"], "so_du": kkh_moi["so_du"], "lai_suat": kkh_moi["lai_suat"], "so_thang": kkh_moi["so_thang"]}
-                            st.session_state.wz_kkh_nhap, st.session_state.wz_kkh_buoc = moi, 5
-                            xoa_o_nhap_theo_tien_to("wkkh_")
-                            st.session_state.thong_bao_demo = "Đã lưu ví tiết kiệm không kỳ hạn vào danh sách!"
-                            st.rerun()
+                            wz_luu_buoc5(
+                                "danh_sach_kkh", kkh_moi, "wz_kkh_buoc", "wz_kkh_nhap", nhap_kkh_mac_dinh,
+                                {"ten": kkh_moi["ten_so"], "so_du": kkh_moi["so_du"], "lai_suat": kkh_moi["lai_suat"], "so_thang": kkh_moi["so_thang"]},
+                                "wkkh_", "Đã lưu ví tiết kiệm không kỳ hạn vào danh sách!",
+                            )
                     if LA_NANG_CAO:
                         with st.expander(T("Bảng tổng hợp lãi theo tháng"), expanded=False):
-                            bang_du_lieu(doi_bang(kq["lich_thang"], ["Tiền gửi", "Tiền rút", "Lãi phát sinh", "Lãi đã cộng", "Số dư cuối tháng"]))
+                            doi_va_ve_bang(kq["lich_thang"], ["Tiền gửi", "Tiền rút", "Lãi phát sinh", "Lãi đã cộng", "Số dư cuối tháng"])
                 with col_side:
                     hang = [
                         ("Số tiền ban đầu", dinh_dang_tien(nhap["goc"]), 1),
                         ("Thời gian", f"{T(str(nhap['so_thang']) + ' tháng')} · {dinh_dang_ls(nhap['ls'])}%", 2),
                         ("Tên ví không kỳ hạn", kq["ten_so"], 3),
-                        ("Ngày bắt đầu", kq["ngay_bat_dau"].strftime("%d/%m/%Y"), 3),
+                        ("Ngày bắt đầu", fmt_ngay(kq["ngay_bat_dau"]), 3),
                     ]
                     if nhap["giao_dich"]:
                         hang.append(("Giao dịch dự kiến", f"{len(nhap['giao_dich'])} {T('giao dịch')}", 3))
                     wz_bang_tom_tat("wz_kkh_buoc", "wkkh", hang)
 
     if buoc in (1, 2, 3):
-        with col_side:
-            if hop_le:
-                try:
-                    st.markdown(kkh_the_xem_truoc(kkh_tinh_ban_nhap(nhap), False), unsafe_allow_html=True)
-                except ValueError as loi:
-                    st.warning(str(loi))
-            else:
-                st.caption(T("Nhập số tiền lớn hơn 0 để sang bước tiếp theo."))
+        wz_cot_phai_nhap(col_side, hop_le, kkh_tinh_ban_nhap, kkh_the_xem_truoc, nhap, "Nhập số tiền lớn hơn 0 để sang bước tiếp theo.")
 
 
 # ---------- 8.3. WIZARD 4 BƯỚC: TIẾT KIỆM TÍCH LŨY ----------
@@ -2335,7 +2385,7 @@ def tl_the_xem_truoc(kq, day_du):
         (T("Lãi suất"), f'{kq["lai_suat"]:.2f}% / {T("Năm").lower()}', False),
         (T("Thời gian tiết kiệm"), T(f"{kq['so_thang']} tháng"), False),
     ] if day_du else []
-    hang += [(T("Tổng vốn đã góp"), dinh_dang_tien(kq["tong_von_gop"]), False), (T("Tiền lãi dự kiến"), f'+{dinh_dang_tien(kq["tong_lai"])}', True), (T("Ngày đáo hạn"), kq["ngay_dao_han"].strftime("%d/%m/%Y"), False)]
+    hang += [(T("Tổng vốn đã góp"), dinh_dang_tien(kq["tong_von_gop"]), False), (T("Tiền lãi dự kiến"), f'+{dinh_dang_tien(kq["tong_lai"])}', True), (T("Ngày đáo hạn"), fmt_ngay(kq["ngay_dao_han"]), False)]
     if day_du:
         hang += wz_hang_suc_mua(kq["so_du_cuoi_ky"], kq["ngay_bat_dau"], kq["ngay_dao_han"])
     return wz_html_xem_truoc(day_du, T("Số dư cuối kỳ"), dinh_dang_tien(kq["so_du_cuoi_ky"]), hang)
@@ -2347,7 +2397,7 @@ def ve_wizard_tich_luy():
         info = nhap.get("da_luu") or {}
         wz_hoan_tat("wz_tl_buoc", "wtl", BUOC_TL, info.get("ten", ""), [
             ("Số dư cuối kỳ", dinh_dang_tien(info.get("so_du", 0.0))),
-            ("Ngày đáo hạn", info["ngay_dao_han"].strftime("%d/%m/%Y") if info.get("ngay_dao_han") else "—"),
+            ("Ngày đáo hạn", fmt_ngay(info.get("ngay_dao_han"))),
         ])
         return
 
@@ -2404,13 +2454,11 @@ def ve_wizard_tich_luy():
                 wz_step_heading(4, "Bước 4: Xem trước & Lưu")
                 st.markdown(tl_the_xem_truoc(kq, True), unsafe_allow_html=True)
                 if wz_nut_luu_buoc4("wz_tl_buoc", "wtl", "btn_luu_tl_step"):
-                    st.session_state.danh_sach_tich_luy.append({**kq, "id": tao_id_moi()})
-                    moi = nhap_tl_mac_dinh()
-                    moi["da_luu"] = {"ten": kq["ten_so"], "so_du": kq["so_du_cuoi_ky"], "ngay_dao_han": kq["ngay_dao_han"]}
-                    st.session_state.wz_tl_nhap, st.session_state.wz_tl_buoc = moi, 5
-                    xoa_o_nhap_theo_tien_to("wtl_")
-                    st.session_state.thong_bao_demo = "Đã lưu sổ tích lũy vào danh sách!"
-                    st.rerun()
+                    wz_luu_buoc5(
+                        "danh_sach_tich_luy", {**kq, "id": tao_id_moi()}, "wz_tl_buoc", "wz_tl_nhap", nhap_tl_mac_dinh,
+                        {"ten": kq["ten_so"], "so_du": kq["so_du_cuoi_ky"], "ngay_dao_han": kq["ngay_dao_han"]},
+                        "wtl_", "Đã lưu sổ tích lũy vào danh sách!",
+                    )
                 with st.container(border=True):
                     ve_tieu_de_bieu_do("Biểu đồ tăng trưởng tài sản")
                     cot_x = T("Mốc thời gian")
@@ -2421,7 +2469,7 @@ def ve_wizard_tich_luy():
                     }, x=cot_x, y=[T("Vốn góp lũy kế"), T("Lãi lũy kế")], color=[MAU_BIEU_DO, MAU_BIEU_DO_PHU], height=220)
                 if LA_NANG_CAO:
                     with st.expander(T("Lịch gửi góp chi tiết"), expanded=False):
-                        bang_du_lieu(doi_bang(kq["bang_lich"], ["Số dư đầu kỳ", "Tiền góp", "Tiền lãi", "Số dư cuối kỳ"]))
+                        doi_va_ve_bang(kq["bang_lich"], ["Số dư đầu kỳ", "Tiền góp", "Tiền lãi", "Số dư cuối kỳ"])
             with col_side:
                 hang = [
                     ("Số tiền góp ban đầu", dinh_dang_tien(nhap["von_dau"]), 1),
@@ -2430,15 +2478,11 @@ def ve_wizard_tich_luy():
                     ("Thời điểm góp tiền", T(nhap["thoi_diem"]), 3),
                 ]
                 if LA_NANG_CAO:
-                    hang += [("Tên sổ tích lũy", kq["ten_so"], 3), ("Ngày bắt đầu", kq["ngay_bat_dau"].strftime("%d/%m/%Y"), 3)]
+                    hang += [("Tên sổ tích lũy", kq["ten_so"], 3), ("Ngày bắt đầu", fmt_ngay(kq["ngay_bat_dau"]), 3)]
                 wz_bang_tom_tat("wz_tl_buoc", "wtl", hang)
 
     if buoc in (1, 2, 3):
-        with col_side:
-            if hop_le:
-                st.markdown(tl_the_xem_truoc(tl_tinh_ban_nhap(nhap), False), unsafe_allow_html=True)
-            else:
-                st.caption(T("Nhập vốn ban đầu hoặc khoản góp hàng tháng lớn hơn 0 để tiếp tục."))
+        wz_cot_phai_nhap(col_side, hop_le, tl_tinh_ban_nhap, tl_the_xem_truoc, nhap, "Nhập vốn ban đầu hoặc khoản góp hàng tháng lớn hơn 0 để tiếp tục.")
 
 
 # ============================================================
@@ -2593,13 +2637,11 @@ elif trang == "Kế hoạch tài chính":
                         tg_du_kien = T(f"{mt['so_thang']} tháng") if mt["dat_muc_tieu"] else "—"
                         st.markdown(f'<div class="goal-header"><span class="goal-name">{html.escape(T(mt["ten"]))}</span>{badge_trang_thai(tt_mt)}</div>', unsafe_allow_html=True)
                         st.progress(min(mt["phan_tram"] / 100.0, 1.0))
-                        st.markdown(
-                            f'<div class="book-grid"><div><div class="book-k">{T("Số tiền hiện có")}</div><div class="book-v">{dinh_dang_tien(mt["hien_tai"])}</div></div>'
-                            f'<div><div class="book-k">{T("Số tiền mục tiêu")}</div><div class="book-v">{dinh_dang_tien(mt["muc_tieu"])}</div></div>'
-                            f'<div><div class="book-k">{T("Hoàn thành")}</div><div class="book-v book-v-green">{mt["phan_tram"]:.1f}%</div></div></div>'
-                            f'<div class="book-foot"><span>{T("Số tiền còn thiếu")}: <b>{dinh_dang_tien(mt["con_thieu"])}</b></span>'
-                            f'<span>{T("Thời gian dự kiến")}: <b>{tg_du_kien}</b></span></div>', unsafe_allow_html=True
-                        )
+                        st.markdown(ve_luoi_3_cot_va_chan(
+                            [("Số tiền hiện có", dinh_dang_tien(mt["hien_tai"]), False), ("Số tiền mục tiêu", dinh_dang_tien(mt["muc_tieu"]), False), ("Hoàn thành", f"{mt['phan_tram']:.1f}%", True)],
+                            f'{T("Số tiền còn thiếu")}: <b>{dinh_dang_tien(mt["con_thieu"])}</b>',
+                            f'{T("Thời gian dự kiến")}: <b>{tg_du_kien}</b>',
+                        ), unsafe_allow_html=True)
 
             map_mt = {m["id"]: f"{T(m['ten'])} ({m['phan_tram']:.1f}%)" for m in ds_mt}
             with st.expander(T("Nạp thêm nhanh vào mục tiêu"), expanded=False):
@@ -2633,8 +2675,8 @@ elif trang == "Kế hoạch tài chính":
                     td_ht = mt_ht.get("thoi_diem_gop", "Góp cuối tháng")
                     td_s = st.selectbox(T("Thời điểm góp tiền"), THOI_DIEM_MT, index=THOI_DIEM_MT.index(td_ht) if td_ht in THOI_DIEM_MT else 0, format_func=T, key=f"sua_mt_td_{id_mt_s}")
 
-                bu1, bu2 = st.columns(2)
-                if bu1.button(T("Cập nhật mục tiêu"), type="primary", use_container_width=True, key="btn_upd_mt"):
+                muon_cap_nhat, muon_xoa = nut_cap_nhat_va_xoa("Cập nhật mục tiêu", "btn_upd_mt", f"del_mt_{id_mt_s}", "Xóa mục tiêu này")
+                if muon_cap_nhat:
                     if not ten_mt_s.strip():
                         st.error(T("Vui lòng nhập tên mục tiêu."))
                     elif mt_s <= 0:
@@ -2645,10 +2687,9 @@ elif trang == "Kế hoạch tài chính":
                         xoa_o_nhap_theo_tien_to((f"sua_mt_tg_{id_mt_s}_", f"sua_mt_ht_{id_mt_s}_", f"sua_mt_th_{id_mt_s}_"))
                         st.session_state.thong_bao_demo = "Đã cập nhật mục tiêu tiết kiệm!"
                         st.rerun()
-                with bu2:
-                    if nut_xoa_co_xac_nhan(f"del_mt_{id_mt_s}", "Xóa mục tiêu này"):
-                        st.session_state.danh_sach_muc_tieu = [m for m in ds_mt if m["id"] != id_mt_s]
-                        st.rerun()
+                if muon_xoa:
+                    st.session_state.danh_sach_muc_tieu = [m for m in ds_mt if m["id"] != id_mt_s]
+                    st.rerun()
 
                 st.divider()
                 if mt_ht["hien_tai"] >= mt_ht["muc_tieu"]:
@@ -2663,7 +2704,7 @@ elif trang == "Kế hoạch tài chính":
                 if LA_NANG_CAO:
                     suc_mua_mt = suc_mua_sau_lam_phat(mt_ht["so_du"], mt_ht["so_thang"] * 365.0 / 12.0, LAM_PHAT_MAC_DINH)
                     st.caption(f"**{T('Sức mua quy đổi hiện tại')}:** {dinh_dang_tien(suc_mua_mt)} ({T('ước tính theo lạm phát')} {LAM_PHAT_MAC_DINH:.1f}%)")
-                    bang_du_lieu(doi_bang(mt_ht["lich"], ["Tiền góp", "Tiền lãi", "Tổng số dư"]))
+                    doi_va_ve_bang(mt_ht["lich"], ["Tiền góp", "Tiền lãi", "Tổng số dư"])
 
     with tab_tinh_gop:
         st.subheader(T("Tính toán số tiền cần góp mỗi tháng"))
@@ -2700,6 +2741,7 @@ elif trang == "Kế hoạch tài chính":
     with tab_cd:
         st.subheader(T("Tiết kiệm bậc thang (CD Ladder)"))
         st.info(T("Giải thích bậc thang kỳ hạn"))
+        st.caption(T("Lãi suất mẫu dùng cho mô phỏng (không phải lãi suất niêm yết thực tế)."))
         c1, c2 = st.columns(2, gap="large")
         with c1:
             von_cd = nhap_tien("Tổng vốn phân bổ", 300_000_000, "cd_von", muc_nhanh=[100_000_000, 200_000_000, 300_000_000, 500_000_000])
@@ -2721,7 +2763,7 @@ elif trang == "Kế hoạch tài chính":
             st.subheader(T("Phân bổ chi tiết từng bậc"))
             bang_du_lieu([{
                 "Bậc": f"#{i}", "Kỳ hạn": f"{s['so_thang']} tháng", "Lãi suất năm": f"{s['lai_suat']:.2f}%",
-                "Tiền gốc": dinh_dang_tien(s["tien_goc"]), "Ngày đáo hạn": s["ngay_dao_han"].strftime("%d/%m/%Y"),
+                "Tiền gốc": dinh_dang_tien(s["tien_goc"]), "Ngày đáo hạn": fmt_ngay(s["ngay_dao_han"]),
                 "Tiền lãi dự kiến": dinh_dang_tien(s["tong_lai"]), "Nhận khi đáo hạn": dinh_dang_tien(s["tien_dao_han"]),
             } for i, s in enumerate(kq_cd["cac_so"], 1)])
             with st.container(border=True):
@@ -2779,8 +2821,8 @@ elif trang == "Theo dõi":
                         ls_sua = st.number_input(T("Lãi suất năm (%)"), min_value=0.0, max_value=100.0, value=float(so_ht["lai_suat"]), step=0.1, key=f"sua_ckh_ls_{id_ckh}")
                         cach_sua = st.selectbox(T("Hình thức nhận lãi"), CACH_NHAN_LAI, index=CACH_NHAN_LAI.index(so_ht["cach_tra_lai"]), format_func=T, key=f"sua_ckh_cach_{id_ckh}")
                         ts_sua = st.selectbox(T("Tần suất tái đầu tư"), TAN_SUAT_TAI_DAU_TU, index=TAN_SUAT_TAI_DAU_TU.index(so_ht["tan_suat"]), format_func=T, disabled=(cach_sua != "Tái tục cả gốc và lãi"), key=f"sua_ckh_ts_{id_ckh}")
-                    bu1, bu2 = st.columns(2)
-                    if bu1.button(T("Cập nhật sổ tiết kiệm"), type="primary", key="btn_upd_ckh", use_container_width=True):
+                    muon_cap_nhat, muon_xoa = nut_cap_nhat_va_xoa("Cập nhật sổ tiết kiệm", "btn_upd_ckh", f"del_ckh_{id_ckh}", "Xóa sổ đang chọn")
+                    if muon_cap_nhat:
                         if not ten_sua.strip():
                             st.error(T("Vui lòng nhập tên sổ tiết kiệm."))
                         elif goc_sua <= 0:
@@ -2791,27 +2833,34 @@ elif trang == "Theo dõi":
                             xoa_o_nhap_theo_tien_to(f"sua_ckh_goc_{id_ckh}_")
                             st.session_state.thong_bao_demo = "Đã cập nhật sổ tiết kiệm!"
                             st.rerun()
-                    with bu2:
-                        if nut_xoa_co_xac_nhan(f"del_ckh_{id_ckh}", "Xóa sổ đang chọn"):
-                            st.session_state.danh_sach_so = [s for s in ds_so if s["id"] != id_ckh]
-                            st.session_state.thong_bao_demo = "Đã xóa sổ tiết kiệm."
-                            st.rerun()
+                    if muon_xoa:
+                        st.session_state.danh_sach_so = [s for s in ds_so if s["id"] != id_ckh]
+                        st.session_state.thong_bao_demo = "Đã xóa sổ tiết kiệm."
+                        st.rerun()
 
                 with st.expander(T("Mô phỏng rút tiền trước hạn"), expanded=LA_NANG_CAO):
                     a, b = st.columns(2)
-                    ngay_min, ngay_max = so_ht["ngay_bat_dau"], max(so_ht["ngay_bat_dau"], so_ht["ngay_dao_han"] - timedelta(days=1))
+                    ngay_min, ngay_max = so_ht["ngay_bat_dau"], max(so_ht["ngay_bat_dau"], so_ht["ngay_dao_han"])
                     khoa_rut = f"{id_ckh}_{ngay_min}_{ngay_max}"
                     ngay_rut = a.date_input(T("Ngày muốn rút tiền"), value=min(ngay_min + timedelta(days=30), ngay_max), min_value=ngay_min, max_value=ngay_max, key=f"rut_ngay_{khoa_rut}")
                     lai_rut = b.number_input(T("Lãi suất rút trước hạn (%/năm)"), min_value=0.0, max_value=100.0, value=0.1, step=0.05, key=f"rut_ls_{khoa_rut}")
                     kq_rut = tinh_rut_truoc_han(so_ht, ngay_rut, lai_rut)
                     the_chi_so([("Số ngày đã gửi", T(f"{kq_rut['so_ngay']} ngày")), ("Lãi suất ban đầu", f"{kq_rut['lai_suat_ban_dau']:.2f}%"), ("Lãi rút trước hạn", dinh_dang_tien(kq_rut["lai_rut"])), ("Tổng tiền nhận lại", dinh_dang_tien(kq_rut["tong_nhan"]))])
-                    st.info(f"**{T('Lãi bị giảm so với lãi gốc')}:** {dinh_dang_tien(kq_rut['lai_bi_giam'])}. {T('Giải thích rút trước hạn')}")
-                    if so_ht["cach_tra_lai"] == "Nhận lãi hàng tháng":
-                        st.warning(T("Lưu ý nhận lãi hàng tháng khi rút sớm"))
+                    if kq_rut["da_dao_han"]:
+                        st.success(T("Đã đến ngày đáo hạn: bạn hưởng trọn tiền lãi theo kỳ hạn và không bị áp dụng lãi suất rút sớm."))
+                    else:
+                        st.info(f"**{T('Lãi bị giảm so với lãi gốc')}:** {dinh_dang_tien(kq_rut['lai_bi_giam'])}. {T('Giải thích rút trước hạn')}")
+                    if kq_rut["lai_da_tra"] > 0:
+                        chi_tiet = f"{T('Lãi đã nhận trước')}: **{dinh_dang_tien(kq_rut['lai_da_tra'])}**"
+                        if not kq_rut["da_dao_han"]:
+                            chi_tiet += f" · {T('Khấu trừ vào gốc khi tất toán')}: **{dinh_dang_tien(kq_rut['khau_tru_lai'])}**"
+                            st.warning(f"{T('Lưu ý nhận lãi hàng tháng khi rút sớm')} ({chi_tiet})")
+                        else:
+                            st.caption(chi_tiet)
 
                 if LA_NANG_CAO:
                     with st.expander(T("Lịch tính lãi chi tiết"), expanded=False):
-                        bang_du_lieu(doi_bang(so_ht["bang_lich"], ["Số dư đầu kỳ", "Tiền lãi", "Lãi đã trả", "Số dư cuối kỳ"]))
+                        doi_va_ve_bang(so_ht["bang_lich"], ["Số dư đầu kỳ", "Tiền lãi", "Lãi đã trả", "Số dư cuối kỳ"])
 
             if hien_kkh:
                 if hien_ckh:
@@ -2867,8 +2916,8 @@ elif trang == "Theo dõi":
                     gd_ngoai = [g for g in kkh_ht["giao_dich"] if not (ngay_k_s <= g["ngay"] < them_thang(ngay_k_s, int(thang_k_s)))]
                     if gd_ngoai:
                         st.warning(f"{len(gd_ngoai)} {T('giao dịch đang nằm ngoài thời gian mô phỏng mới và sẽ không được tính.')}")
-                    bu1, bu2 = st.columns(2)
-                    if bu1.button(T("Cập nhật ví không kỳ hạn"), type="primary", key=f"btn_upd_kkh_{id_kkh}", use_container_width=True):
+                    muon_cap_nhat, muon_xoa = nut_cap_nhat_va_xoa("Cập nhật ví không kỳ hạn", f"btn_upd_kkh_{id_kkh}", f"del_kkh_{id_kkh}", "Xóa sổ đang chọn")
+                    if muon_cap_nhat:
                         if not ten_k_s.strip():
                             st.error(T("Vui lòng nhập tên ví không kỳ hạn."))
                         elif goc_k_s <= 0:
@@ -2881,12 +2930,11 @@ elif trang == "Theo dõi":
                                 xoa_o_nhap_theo_tien_to(f"sua_kkh_goc_{id_kkh}_")
                                 st.session_state.thong_bao_demo = "Đã cập nhật ví không kỳ hạn!"
                                 st.rerun()
-                    with bu2:
-                        if nut_xoa_co_xac_nhan(f"del_kkh_{id_kkh}", "Xóa sổ đang chọn"):
-                            st.session_state.danh_sach_kkh = [k for k in ds_kkh if k["id"] != id_kkh]
-                            st.session_state.kkh_hanh_dong = None
-                            st.session_state.thong_bao_demo = "Đã xóa sổ tiết kiệm."
-                            st.rerun()
+                    if muon_xoa:
+                        st.session_state.danh_sach_kkh = [k for k in ds_kkh if k["id"] != id_kkh]
+                        st.session_state.kkh_hanh_dong = None
+                        st.session_state.thong_bao_demo = "Đã xóa sổ tiết kiệm."
+                        st.rerun()
 
                 with st.expander(T("Điều chỉnh lãi suất"), expanded=False):
                     with st.form(f"form_doi_ls_{id_kkh}", clear_on_submit=True):
@@ -2904,7 +2952,7 @@ elif trang == "Theo dõi":
                                 else:
                                     st.error(loi)
                     if kkh_ht["thay_doi_lai_suat"]:
-                        bang_du_lieu([{"Ngày hiệu lực": x["ngay"].strftime("%d/%m/%Y"), "Lãi suất mới": f'{x["lai_suat"]:.2f}%'} for x in sorted(kkh_ht["thay_doi_lai_suat"], key=lambda x: x["ngay"])])
+                        bang_du_lieu(bang_doi_lai_ngan(kkh_ht["thay_doi_lai_suat"]))
                         if nut_xoa_co_xac_nhan(f"del_rates_{id_kkh}", "Xóa toàn bộ thay đổi lãi suất"):
                             cap_nhat_so_kkh(id_kkh, thay_doi_lai_suat=[])
                             st.rerun()
@@ -2916,9 +2964,9 @@ elif trang == "Theo dõi":
                             cot_x, cot_y = T("Mốc thời gian"), f"{T('Số dư')} ({MA_TIEN})"
                             st.line_chart({cot_x: [moc_thoi_gian(d) for d, _ in kkh_ht["chuoi_thoi_gian"]], cot_y: [quy_doi(v) for _, v in kkh_ht["chuoi_thoi_gian"]]}, x=cot_x, y=cot_y, color=MAU_BIEU_DO, height=230)
                         with t_th:
-                            bang_du_lieu(doi_bang(kkh_ht["lich_thang"], ["Tiền gửi", "Tiền rút", "Lãi phát sinh", "Lãi đã cộng", "Số dư cuối tháng"]))
+                            doi_va_ve_bang(kkh_ht["lich_thang"], ["Tiền gửi", "Tiền rút", "Lãi phát sinh", "Lãi đã cộng", "Số dư cuối tháng"])
                         with t_ng:
-                            bang_du_lieu(doi_bang(kkh_ht["lich_ngay"], ["Số dư đầu ngày", "Tiền gửi", "Tiền rút", "Lãi trong ngày", "Lãi được cộng", "Số dư cuối ngày"]))
+                            doi_va_ve_bang(kkh_ht["lich_ngay"], ["Số dư đầu ngày", "Tiền gửi", "Tiền rút", "Lãi trong ngày", "Lãi được cộng", "Số dư cuối ngày"])
 
             if hien_tl:
                 if hien_ckh or hien_kkh:
@@ -2940,8 +2988,8 @@ elif trang == "Theo dõi":
                         ky_s = st.selectbox(T("Thời gian tiết kiệm"), KY_HAN_TICH_LUY, index=KY_HAN_TICH_LUY.index(tl_ht["so_thang"]) if tl_ht["so_thang"] in KY_HAN_TICH_LUY else 3, format_func=lambda x: T(f"{x} tháng"), key=f"sua_tl_ky_{id_tl}")
                         ls_s = st.number_input(T("Lãi suất năm (%)"), min_value=0.0, max_value=100.0, value=float(tl_ht["lai_suat"]), step=0.1, key=f"sua_tl_ls_{id_tl}")
                         td_s = st.selectbox(T("Thời điểm góp tiền"), THOI_DIEM_GOP, index=THOI_DIEM_GOP.index(tl_ht["thoi_diem_gop"]), format_func=T, key=f"sua_tl_td_{id_tl}")
-                    bu1, bu2 = st.columns(2)
-                    if bu1.button(T("Cập nhật sổ tích lũy"), type="primary", key="btn_upd_tl", use_container_width=True):
+                    muon_cap_nhat, muon_xoa = nut_cap_nhat_va_xoa("Cập nhật sổ tích lũy", "btn_upd_tl", f"del_tl_{id_tl}", "Xóa sổ đang chọn")
+                    if muon_cap_nhat:
                         if not ten_tl_s.strip():
                             st.error(T("Vui lòng nhập tên sổ tiết kiệm."))
                         elif vd_s <= 0 and gop_s <= 0:
@@ -2952,15 +3000,14 @@ elif trang == "Theo dõi":
                             xoa_o_nhap_theo_tien_to((f"sua_tl_vd_{id_tl}_", f"sua_tl_gop_{id_tl}_"))
                             st.session_state.thong_bao_demo = "Đã cập nhật sổ tích lũy!"
                             st.rerun()
-                    with bu2:
-                        if nut_xoa_co_xac_nhan(f"del_tl_{id_tl}", "Xóa sổ đang chọn"):
-                            st.session_state.danh_sach_tich_luy = [s for s in ds_tl if s["id"] != id_tl]
-                            st.session_state.thong_bao_demo = "Đã xóa sổ tiết kiệm."
-                            st.rerun()
+                    if muon_xoa:
+                        st.session_state.danh_sach_tich_luy = [s for s in ds_tl if s["id"] != id_tl]
+                        st.session_state.thong_bao_demo = "Đã xóa sổ tiết kiệm."
+                        st.rerun()
 
                 if LA_NANG_CAO:
                     with st.expander(T("Lịch gửi góp chi tiết"), expanded=False):
-                        bang_du_lieu(doi_bang(tl_ht["bang_lich"], ["Số dư đầu kỳ", "Tiền góp", "Tiền lãi", "Số dư cuối kỳ"]))
+                        doi_va_ve_bang(tl_ht["bang_lich"], ["Số dư đầu kỳ", "Tiền góp", "Tiền lãi", "Số dư cuối kỳ"])
 
     with tab_dh:
         ds_gop = [
@@ -2974,20 +3021,19 @@ elif trang == "Theo dõi":
             else:
                 ve_hop_trong("calendar-days", "Chưa có sổ tiết kiệm nào được lưu.")
         else:
-            ds_sx = sorted(ds_gop, key=lambda s: s["ngay_dao_han"])
-            sap_dh = [s for s in ds_sx if xac_dinh_trang_thai_so(s["ngay_dao_han"])[0] == "Sắp đáo hạn"]
-            da_dh = [s for s in ds_sx if xac_dinh_trang_thai_so(s["ngay_dao_han"])[0] == "Đã đáo hạn"]
-            the_chi_so([("Sổ đang hoạt động", str(len(ds_sx) - len(da_dh))), ("Sắp đáo hạn", str(len(sap_dh))), ("Đã đáo hạn", str(len(da_dh))), ("Nhận khi đáo hạn", dinh_dang_tien(sum(s["tien_dao_han"] for s in ds_sx)))])
+            ds_sx = [(s, *xac_dinh_trang_thai_so(s["ngay_dao_han"])) for s in sorted(ds_gop, key=lambda s: s["ngay_dao_han"])]
+            sap_dh = sum(1 for _, tt, _ in ds_sx if tt == "Sắp đáo hạn")
+            da_dh = sum(1 for _, tt, _ in ds_sx if tt == "Đã đáo hạn")
+            the_chi_so([("Sổ đang hoạt động", str(len(ds_sx) - da_dh)), ("Sắp đáo hạn", str(sap_dh)), ("Đã đáo hạn", str(da_dh)), ("Nhận khi đáo hạn", dinh_dang_tien(sum(s["tien_dao_han"] for s, _, _ in ds_sx)))])
             bo_loc = st.selectbox(T("Lọc theo trạng thái"), ["Tất cả", "Sắp đáo hạn", "Đang hoạt động", "Đã đáo hạn"], format_func=T, key="dh_bo_loc")
             bang_dh, dong_tien_thang = [], {}
-            for s in ds_sx:
-                tt, con_lai = xac_dinh_trang_thai_so(s["ngay_dao_han"])
+            for s, tt, con_lai in ds_sx:
                 if bo_loc != "Tất cả" and tt != bo_loc:
                     continue
                 tk = s["ngay_dao_han"].strftime("%Y-%m")
                 dong_tien_thang[tk] = dong_tien_thang.get(tk, 0.0) + s["tien_dao_han"]
                 bang_dh.append({
-                    "Loại sản phẩm": s["loai"], "Tên sổ tiết kiệm": T(s["ten_so"]), "Ngày đáo hạn": s["ngay_dao_han"].strftime("%d/%m/%Y"),
+                    "Loại sản phẩm": s["loai"], "Tên sổ tiết kiệm": T(s["ten_so"]), "Ngày đáo hạn": fmt_ngay(s["ngay_dao_han"]),
                     "Số ngày còn lại": T(f"{max(con_lai, 0)} ngày"), "Tiền gốc": dinh_dang_tien(s["tien_goc"]),
                     "Tiền lãi dự kiến": dinh_dang_tien(s["tong_lai"]), "Tổng số tiền nhận được": dinh_dang_tien(s["tien_dao_han"]), "Trạng thái": tt,
                 })
@@ -3009,7 +3055,7 @@ elif trang == "Theo dõi":
         if tat_ca_gd:
             with st.expander(T("Chỉnh sửa hoặc xóa từng giao dịch"), expanded=False):
                 nhieu_vi = len(ds_kkh) > 1
-                nhan_gd = {(k["id"], gd["id"]): (f"{T(k['ten_so'])} · " if nhieu_vi else "") + f"{gd['ngay'].strftime('%d/%m/%Y')} · {T(gd['loai'])} · {dinh_dang_tien(gd['so_tien'])}" for k, gd in tat_ca_gd}
+                nhan_gd = {(k["id"], gd["id"]): (f"{T(k['ten_so'])} · " if nhieu_vi else "") + f"{fmt_ngay(gd['ngay'])} · {T(gd['loai'])} · {dinh_dang_tien(gd['so_tien'])}" for k, gd in tat_ca_gd}
                 khoa_chon = st.selectbox(T("Chọn giao dịch"), list(nhan_gd), format_func=lambda x: nhan_gd[x], key="td_chon_gd")
                 k_ht, gd_ht = next((k, gd) for k, gd in tat_ca_gd if (k["id"], gd["id"]) == khoa_chon)
                 id_k, id_g = k_ht["id"], gd_ht["id"]
@@ -3118,6 +3164,7 @@ elif trang == "Phân tích":
                 }, x=cot_x, y=[T("Lãi đơn"), T("Lãi kép")], color=[MAU_BIEU_DO_PHU, MAU_BIEU_DO], height=265)
 
     with tab_lp:
+        st.caption(T("Giả định lạm phát & lợi suất phục vụ mô phỏng; không phải cam kết thực tế."))
         a, b = st.columns(2, gap="large")
         with a:
             goc_lp = nhap_tien("Số tiền gốc", 100_000_000, "lp_goc", muc_nhanh=MUC_NHANH_LON)

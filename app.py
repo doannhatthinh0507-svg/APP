@@ -942,6 +942,190 @@ html body .stApp .hero-balance * {
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
 }
+
+/* ==========================================================
+   SAVORA 5.1 UX POLISH | BẢO TOÀN MÀU SẮC & LOGIC NGHIỆP VỤ
+   Lớp tinh chỉnh bổ sung: khả năng đọc, thao tác, responsive
+   ========================================================== */
+:root {
+    --sv-radius-sm: 10px;
+    --sv-radius-md: 14px;
+    --sv-radius-lg: 18px;
+    --sv-shadow-soft: 0 5px 18px rgba(15, 23, 42, .045);
+    --sv-shadow-hover: 0 9px 24px rgba(15, 23, 42, .075);
+}
+
+/* Nhịp điệu trang: giảm cảm giác dày đặc khi cuộn */
+.block-container {
+    padding-top: clamp(1.15rem, 2.4vw, 2rem) !important;
+    padding-bottom: 3rem !important;
+}
+[data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] {
+    scroll-margin-top: 1rem;
+}
+[data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:has(> [data-testid="stMarkdownContainer"] .section-title) {
+    margin-top: .35rem;
+}
+.page-header { margin-bottom: 1.15rem; }
+.page-title { line-height: 1.25; }
+.page-sub { color: var(--sv-text-muted); line-height: 1.55; }
+.section-title {
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: -.015em;
+    color: var(--sv-text);
+    margin: 1.15rem 0 .65rem;
+}
+
+/* Điều hướng: bỏ ép sidebar cố định, giữ chiều rộng hợp lý theo viewport */
+section[data-testid="stSidebar"] {
+    width: clamp(238px, 21vw, 278px) !important;
+    min-width: 238px !important;
+    max-width: 278px !important;
+}
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+    padding-bottom: 1.25rem;
+}
+section[data-testid="stSidebar"] [data-testid="stButton"] button {
+    min-height: 42px;
+}
+
+/* Nút và vùng tương tác: trạng thái hover/focus rõ ràng, không nhảy layout */
+.stApp button,
+.stApp [role="button"] {
+    transition: background-color .16s ease, border-color .16s ease,
+                box-shadow .16s ease, color .16s ease !important;
+}
+.stApp button:focus-visible,
+.stApp input:focus-visible,
+.stApp textarea:focus-visible,
+.stApp [role="combobox"]:focus-visible,
+.stApp [role="tab"]:focus-visible {
+    outline: 3px solid rgba(21, 128, 61, .28) !important;
+    outline-offset: 2px !important;
+}
+.stApp [data-testid="stButton"] button {
+    border-radius: 11px;
+    font-weight: 650;
+    min-height: 42px;
+}
+.stApp [data-testid="stButton"] button:not([kind="primary"]):hover {
+    border-color: #94A3B8;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, .055);
+}
+.stApp button:disabled { opacity: .52 !important; cursor: not-allowed !important; }
+
+/* Input: vùng bấm đủ cao, nền sạch, placeholder dễ phân biệt */
+.stApp [data-testid="stTextInput"] input,
+.stApp [data-testid="stNumberInput"] input,
+.stApp [data-testid="stDateInput"] input,
+.stApp [data-testid="stTextArea"] textarea,
+.stApp [data-testid="stSelectbox"] [role="combobox"],
+.stApp [data-testid="stMultiSelect"] [role="combobox"] {
+    min-height: 42px;
+    border-radius: 10px !important;
+    color: var(--sv-text) !important;
+    background: #FFFFFF !important;
+}
+.stApp input::placeholder,
+.stApp textarea::placeholder { color: #94A3B8 !important; opacity: 1; }
+[data-testid="stWidgetLabel"] p {
+    font-size: 13px !important;
+    font-weight: 650 !important;
+    margin-bottom: .28rem !important;
+}
+[data-testid="stHelp"] { color: var(--sv-text-muted) !important; }
+
+/* Card / container: phân tầng nhẹ, tránh hiệu ứng nặng */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    border-radius: var(--sv-radius-lg) !important;
+    box-shadow: var(--sv-shadow-soft) !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"] > div {
+    gap: .8rem;
+}
+.feature-card {
+    border-radius: var(--sv-radius-lg) !important;
+    box-shadow: var(--sv-shadow-soft);
+    transition: transform .16s ease, box-shadow .16s ease;
+}
+.feature-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--sv-shadow-hover);
+}
+[data-testid="stMetric"] { transition: box-shadow .16s ease, transform .16s ease; }
+[data-testid="stMetric"]:hover { box-shadow: var(--sv-shadow-hover) !important; }
+
+/* Tab và expander: không để nội dung bị bó hẹp trên màn hình nhỏ */
+[role="tablist"] { max-width: 100%; }
+[role="tablist"] [role="tab"] { flex-shrink: 0; }
+[data-testid="stExpander"] details { border-radius: 13px !important; }
+[data-testid="stExpander"] summary { min-height: 48px !important; }
+[data-testid="stDataFrame"], [data-testid="stTable"] {
+    max-width: 100%;
+}
+[data-testid="stDataFrame"] iframe { border-radius: 12px; }
+
+/* Feedback: thông báo nhất quán, dễ nhận ra */
+[data-testid="stAlert"] {
+    border-radius: 12px !important;
+    border-width: 1px !important;
+    padding: .8rem 1rem !important;
+}
+[data-testid="stToast"] { border-radius: 12px !important; }
+[data-testid="stProgressBar"] > div { border-radius: 999px; }
+[data-testid="stProgressBar"] > div > div { border-radius: 999px; }
+
+/* Tablet */
+@media (max-width: 1100px) {
+    .block-container { padding-left: 1.15rem !important; padding-right: 1.15rem !important; }
+    .page-title { font-size: 24px; }
+    .feature-card { min-height: 160px; }
+}
+
+/* Mobile: sidebar chuyển về dạng drawer tự nhiên của Streamlit,
+   nội dung không bị ép theo chiều rộng desktop */
+@media (max-width: 768px) {
+    .block-container { padding: .8rem .85rem 1.6rem !important; }
+    .page-title { font-size: 22px; }
+    .page-header { gap: 8px; margin-bottom: .9rem; }
+    .section-title { font-size: 15px; margin-top: .9rem; }
+    .feature-card { min-height: 0; padding: 16px !important; }
+    [role="tablist"] {
+        width: 100% !important;
+        overflow-x: auto !important;
+        flex-wrap: nowrap !important;
+        scrollbar-width: thin;
+    }
+    [role="tablist"] [role="tab"] { padding: 0 13px !important; }
+    [data-testid="stMetric"] { min-height: 78px; padding: 11px 12px !important; }
+    [data-testid="stMetricValue"] > div { font-size: 18px !important; }
+    .stApp [data-testid="stButton"] button { min-height: 44px; }
+    .hero-balance { border-radius: 16px !important; }
+    .hero-amount { font-size: clamp(21px, 6vw, 28px) !important; }
+}
+
+/* Màn hình rất hẹp: tránh tràn ngang do các hàng KPI và nút */
+@media (max-width: 480px) {
+    .block-container { padding-left: .65rem !important; padding-right: .65rem !important; }
+    .page-title { font-size: 20px; }
+    .page-sub { font-size: 12.5px; }
+    .step-bar { flex-wrap: wrap; }
+    .step-pill { white-space: normal; }
+    [data-testid="stMetricLabel"] p { font-size: 11px !important; }
+    [data-testid="stMetricValue"] > div { font-size: 16px !important; overflow-wrap: anywhere; }
+    .money-box { padding: 8px 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
